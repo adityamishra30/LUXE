@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<main class="flex-grow pt-8 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full pb-stack-lg">
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="flex text-on-surface-variant font-label-sm text-label-sm mb-6 pt-4">
+    <ol class="inline-flex items-center space-x-1 md:space-x-2">
+      <li>
+        <a class="hover:text-primary transition-colors flex items-center" href="{% url 'home' %}">
+          <span class="material-symbols-outlined text-[18px] mr-1">home</span> Home
+        </a>
+      </li>
+      <li>
+        <div class="flex items-center">
+          <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+          <a class="hover:text-primary transition-colors" href="{% url 'store' %}">Store</a>
+        </div>
+      </li>
+      <li>
+        <div class="flex items-center">
+          <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+          <a class="hover:text-primary transition-colors" href="{{ single_product.category.get_url }}">{{ single_product.category.category_name }}</a>
+        </div>
+      </li>
+      <li aria-current="page">
+        <div class="flex items-center">
+          <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+          <span class="text-on-surface font-semibold">{{ single_product.product_name }}</span>
+        </div>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-12 bg-surface-container-lowest p-6 md:p-10 rounded-2xl border border-outline-variant">
+    <!-- Product Image -->
+    <div class="aspect-[4/5] rounded-xl overflow-hidden bg-surface-container-high relative">
+      <img src="{% if single_product.image %}{{ single_product.image.url }}{% else %}https://lh3.googleusercontent.com/aida-public/AB6AXuB6GV98cIuItoDOzPc36jXQSm8amiN4mJKMN_-Owk2eehETqLYGCkd-oqOBTf4P_aGVqRMeBvDw0jFnAtkCbzZ18qvy-YBTmdSslO1GgrlkXUZPo2ndCrEKRHUTN_4jtPqV7NXDW0EaHkAmIfKDYGhs5OLZrjgxkSbkj6Ln5oE52LziqDhM35vFHPsT6fGDspaSbM3Thym6vKNd1t8PUGsiNYK1yMWMByp2qlsMud1vnQzs-PNsiuYb{% endif %}"
+           alt="{{ single_product.product_name }}"
+           class="w-full h-full object-cover"/>
+    </div>
+
+    <!-- Product Details -->
+    <div class="flex flex-col justify-between">
+      <div>
+        <span class="text-xs uppercase tracking-wider font-semibold text-primary mb-2 block">{{ single_product.category.category_name }}</span>
+        <h1 class="text-3xl md:text-4xl font-bold text-on-surface mb-3">{{ single_product.product_name }}</h1>
+        <div class="flex items-center gap-2 mb-6">
+          <div class="flex text-amber-500">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          </div>
+          <span class="text-sm text-on-surface-variant font-medium">(4.9 • 120 reviews)</span>
+        </div>
+        <div class="text-3xl font-bold text-on-surface mb-6">${{ single_product.price }}</div>
+        
+        <p class="text-on-surface-variant text-body-md mb-8 leading-relaxed">
+          {% if single_product.description %}
+            {{ single_product.description }}
+          {% else %}
+            Elevate your everyday wardrobe with our signature piece, crafted with premium materials and designed with timeless elegance.
+          {% endif %}
+        </p>
+
+        <div class="flex items-center gap-4 mb-6">
+          <span class="text-sm font-semibold text-on-surface">Status:</span>
+          {% if single_product.stock > 0 %}
+            <span class="bg-[#10b981]/15 text-[#10b981] text-xs font-semibold px-3 py-1 rounded-full">In Stock ({{ single_product.stock }} available)</span>
+          {% else %}
+            <span class="bg-error-container text-on-error-container text-xs font-semibold px-3 py-1 rounded-full">Out of Stock</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="flex gap-4 pt-6 border-t border-outline-variant">
+        <button class="flex-1 bg-primary text-white py-3.5 px-6 rounded-xl hover:bg-surface-tint transition-all font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-95">
+          <span class="material-symbols-outlined">shopping_cart</span> Add to Cart
+        </button>
+        <a href="{% url 'store' %}" class="bg-surface-container-high text-on-surface py-3.5 px-6 rounded-xl hover:bg-surface-variant transition-all font-semibold active:scale-95 flex items-center">
+          Back to Store
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+{% endblock %}

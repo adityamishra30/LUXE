@@ -1,0 +1,98 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+
+<main
+  class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pb-stack-lg"
+>
+  <!-- Hero Section -->
+  <section
+    class="mt-stack-lg relative rounded-xl overflow-hidden h-[480px] mb-stack-lg flex items-center"
+  >
+    <div
+      class="absolute inset-0 bg-cover bg-center w-full h-full"
+      data-alt="A pristine, high-end living space featuring minimalist modern furniture in neutral tones. Soft, diffused natural light streams through large windows, illuminating a sleek, Emerald Green accent chair. The aesthetic is clean, luxurious, and spacious, conveying premium modern living."
+      style="
+        background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuBFdBHCugaUG9fUozKab1ROR70Qk0YbR2ojNrcSG95e96VfvLGKSn49uu2lxFKJdWpICCAAi3idGd8-gqQxLqQua1a-cHqns7PCq8tf4FdQB5CzQSpKQaaYYlReyG56aMlHX4ruNlzH5fR-AljfVXcNYwu1LKSIhVZd7K1jdYJSJ1ZJME5jXE1GX8os_eNn0rGIHcd0vUqJ92doFkBDpPDcxFavuyzZuRgIHLmcy32POxGwfFrok9dJ&quot;);
+      "
+    ></div>
+    <div
+      class="absolute inset-0 bg-gradient-to-r from-background/90 to-background/20"
+    ></div>
+    <div class="relative z-10 max-w-2xl px-8 md:px-16">
+      <span
+        class="font-label-md text-label-md text-primary tracking-widest uppercase mb-4 block"
+        >New Collection</span
+      >
+      <h1 class="font-display-lg text-display-lg text-on-surface mb-stack-sm">
+        Curated Excellence for Modern Living
+      </h1>
+      <p class="font-body-lg text-body-lg text-on-surface-variant mb-stack-md">
+        Discover our exclusive range of meticulously designed products that
+        blend seamless functionality with unparalleled aesthetic appeal.
+      </p>
+      <a
+        href="{% url 'store' %}"
+        class="inline-block bg-[#10b981] text-white font-label-md text-label-md py-3 px-8 rounded hover:bg-opacity-90 transition-all duration-200 shadow-sm active:scale-95"
+      >
+        Shop Now
+      </a>
+    </div>
+  </section>
+  <!-- Featured Products Section -->
+  <section class="mb-stack-lg">
+    <div class="flex justify-between items-end mb-stack-md">
+      <h2 class="font-headline-md text-headline-md text-on-surface">
+        Featured Products
+      </h2>
+      <a
+        class="font-label-md text-label-md text-[#10b981] hover:underline underline-offset-4"
+        href="{% url 'store' %}"
+        >View All</a
+      >
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter">
+      <!-- Dynamic Products -->
+      {% for product in products %}
+      <div class="flex flex-col group cursor-pointer">
+        <div
+          class="relative w-full aspect-[4/5] rounded-xl overflow-hidden mb-4 bg-surface-container-high"
+        >
+          <div
+            class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+            style="
+              background-image: url('{% if product.image %}{{ product.image.url }}{% else %}https://lh3.googleusercontent.com/aida-public/AB6AXuBsry7PJ4l0UTO2Bt-DV7UnZn2yajXUk5nGcJupe4_lu0hPLQAQZXPgmLDcEhgYdXdi9raE6lJ4egvywF5E1nOcubfm6efoeW3pyDX_iCtf2WV--xAUW2Go5Qa22CdWxmRcj7Hin3RDkOOrYMCxb5BsVQRDOkeeiP6DgqJi_Lb5aiVAx7oWszVRwZcc_gJ9mwie8vLrD98dpPmmkPnnNP-nwXvwEmLRrxevkLYZHRyf-wNslLnuERhj{% endif %}');
+            "
+          ></div>
+          <div
+            class="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          >
+            <button
+              class="w-full bg-[#10b981] text-white font-label-md text-label-md py-3 px-4 rounded hover:bg-opacity-90 transition-all duration-200 shadow-md active:scale-95 flex items-center justify-center gap-2"
+            >
+              <span class="material-symbols-outlined text-sm"
+                >shopping_cart</span
+              >
+              Add to Cart
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span
+            class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1"
+            >{{ product.category.category_name }}</span
+          >
+          <h3
+            class="font-body-md text-body-md font-semibold text-on-surface mb-1 uppercase"
+          >
+            {{ product.product_name }}
+          </h3>
+          <span class="font-label-md text-label-md text-on-surface-variant"
+            >${{ product.price }}</span
+          >
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+
+{% endblock %}
