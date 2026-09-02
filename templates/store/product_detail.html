@@ -76,9 +76,22 @@
       </div>
 
       <div class="flex gap-4 pt-6 border-t border-outline-variant">
-        <button class="flex-1 bg-primary text-white py-3.5 px-6 rounded-xl hover:bg-surface-tint transition-all font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-95">
-          <span class="material-symbols-outlined">shopping_cart</span> Add to Cart
+        {% if single_product.stock <= 0 %}
+        <button
+          type="button"
+          disabled
+          class="flex-1 bg-surface-container-high text-on-surface-variant py-3.5 px-6 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-not-allowed opacity-60"
+        >
+          <span class="material-symbols-outlined">remove_shopping_cart</span> Out of Stock
         </button>
+        {% else %}
+        <a
+          href="{% url 'add_cart' single_product.id %}"
+          class="flex-1 bg-primary text-white py-3.5 px-6 rounded-xl hover:bg-surface-tint transition-all font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-95 text-center"
+        >
+          <span class="material-symbols-outlined">shopping_cart</span> Add to Cart
+        </a>
+        {% endif %}
         <a href="{% url 'store' %}" class="bg-surface-container-high text-on-surface py-3.5 px-6 rounded-xl hover:bg-surface-variant transition-all font-semibold active:scale-95 flex items-center">
           Back to Store
         </a>

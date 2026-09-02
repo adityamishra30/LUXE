@@ -52,27 +52,42 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-gutter">
       <!-- Dynamic Products -->
       {% for product in products %}
-      <div class="flex flex-col group cursor-pointer">
+      <div class="flex flex-col group">
         <div
           class="relative w-full aspect-[4/5] rounded-xl overflow-hidden mb-4 bg-surface-container-high"
         >
-          <div
-            class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-            style="
-              background-image: url('{% if product.image %}{{ product.image.url }}{% else %}https://lh3.googleusercontent.com/aida-public/AB6AXuBsry7PJ4l0UTO2Bt-DV7UnZn2yajXUk5nGcJupe4_lu0hPLQAQZXPgmLDcEhgYdXdi9raE6lJ4egvywF5E1nOcubfm6efoeW3pyDX_iCtf2WV--xAUW2Go5Qa22CdWxmRcj7Hin3RDkOOrYMCxb5BsVQRDOkeeiP6DgqJi_Lb5aiVAx7oWszVRwZcc_gJ9mwie8vLrD98dpPmmkPnnNP-nwXvwEmLRrxevkLYZHRyf-wNslLnuERhj{% endif %}');
-            "
-          ></div>
-          <div
-            class="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          <a
+            href="{{ product.get_url }}"
+            class="block w-full h-full"
           >
+            <div
+              class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+              style="
+                background-image: url('{% if product.image %}{{ product.image.url }}{% else %}https://lh3.googleusercontent.com/aida-public/AB6AXuBsry7PJ4l0UTO2Bt-DV7UnZn2yajXUk5nGcJupe4_lu0hPLQAQZXPgmLDcEhgYdXdi9raE6lJ4egvywF5E1nOcubfm6efoeW3pyDX_iCtf2WV--xAUW2Go5Qa22CdWxmRcj7Hin3RDkOOrYMCxb5BsVQRDOkeeiP6DgqJi_Lb5aiVAx7oWszVRwZcc_gJ9mwie8vLrD98dpPmmkPnnNP-nwXvwEmLRrxevkLYZHRyf-wNslLnuERhj{% endif %}');
+              "
+            ></div>
+          </a>
+          <div
+            class="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-auto"
+          >
+            {% if product.stock <= 0 %}
             <button
-              class="w-full bg-[#10b981] text-white font-label-md text-label-md py-3 px-4 rounded hover:bg-opacity-90 transition-all duration-200 shadow-md active:scale-95 flex items-center justify-center gap-2"
+              type="button"
+              disabled
+              class="w-full bg-surface-container-high text-on-surface-variant font-label-md text-label-md py-3 px-4 rounded shadow-md cursor-not-allowed opacity-80 flex items-center justify-center gap-2"
             >
-              <span class="material-symbols-outlined text-sm"
-                >shopping_cart</span
-              >
-              Add to Cart
+              <span class="material-symbols-outlined text-sm">remove_shopping_cart</span>
+              Out of Stock
             </button>
+            {% else %}
+            <a
+              href="{% url 'add_cart' product.id %}"
+              class="w-full bg-primary text-white font-label-md text-label-md py-3 px-4 rounded hover:bg-surface-tint transition-all duration-200 shadow-md active:scale-95 flex items-center justify-center gap-2 text-center"
+            >
+              <span class="material-symbols-outlined text-sm">shopping_cart</span>
+              Add to Cart
+            </a>
+            {% endif %}
           </div>
         </div>
         <div class="flex flex-col">
@@ -81,11 +96,11 @@
             >{{ product.category.category_name }}</span
           >
           <h3
-            class="font-body-md text-body-md font-semibold text-on-surface mb-1 uppercase"
+            class="font-body-md text-body-md font-semibold text-on-surface mb-1 uppercase hover:text-primary transition-colors"
           >
-            {{ product.product_name }}
+            <a href="{{ product.get_url }}">{{ product.product_name }}</a>
           </h3>
-          <span class="font-label-md text-label-md text-on-surface-variant"
+          <span class="font-label-md text-label-md text-on-surface-variant font-semibold"
             >${{ product.price }}</span
           >
         </div>

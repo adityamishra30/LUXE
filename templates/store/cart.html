@@ -1,0 +1,438 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Shopping Cart | LUXE{% endblock %}
+{% block content %}
+
+<!-- Main Content Canvas -->
+<main
+  class="flex-grow flex flex-col w-full px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto py-stack-lg gap-gutter"
+>
+  <!-- Header -->
+  <header
+    class="mb-stack-md border-b border-outline-variant pb-stack-sm flex justify-between items-end"
+  >
+    <div>
+      <nav
+        aria-label="Breadcrumb"
+        class="flex text-on-surface-variant font-label-sm text-label-sm mb-3"
+      >
+        <ol class="inline-flex items-center space-x-1 md:space-x-2">
+          <li class="inline-flex items-center">
+            <a
+              class="hover:text-primary transition-colors flex items-center"
+              href="{% url 'home' %}"
+            >
+              <span class="material-symbols-outlined text-[18px] mr-1">home</span>
+              Home
+            </a>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+              <a
+                class="hover:text-primary transition-colors"
+                href="{% url 'store' %}"
+                >Store</a
+              >
+            </div>
+          </li>
+          <li aria-current="page">
+            <div class="flex items-center">
+              <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+              <span class="text-on-surface font-semibold">Shopping Cart</span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+      <h1
+        class="font-headline-md text-headline-md text-on-surface md:font-display-lg md:text-display-lg tracking-tight"
+      >
+        Your Cart
+        <span
+          id="cartHeaderCount"
+          class="text-on-surface-variant font-normal text-2xl"
+        >{% if quantity %}({{ quantity }} Item{{ quantity|pluralize }}){% endif %}</span>
+      </h1>
+    </div>
+    <a
+      href="{% url 'store' %}"
+      class="hidden sm:inline-flex items-center gap-1 font-label-sm text-primary hover:underline font-semibold pb-1"
+    >
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Continue Shopping
+    </a>
+  </header>
+
+  {% if not cart_items %}
+  <!-- Empty Cart State -->
+  <div
+    id="emptyCartView"
+    class="flex flex-col items-center justify-center bg-surface-container-lowest border border-outline-variant rounded-2xl p-16 text-center max-w-xl mx-auto shadow-sm my-8"
+  >
+    <div
+      class="w-20 h-20 bg-surface-container-high rounded-full flex items-center justify-center mx-auto mb-6 text-primary"
+    >
+      <span class="material-symbols-outlined text-[40px]">shopping_cart</span>
+    </div>
+    <h2
+      class="font-headline-md text-headline-md text-on-surface mb-2 font-bold"
+    >
+      Your Cart is Empty
+    </h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-8 max-w-sm">
+      Looks like you haven't added anything to your cart yet. Explore our
+      curated collections to find something exceptional.
+    </p>
+    <a
+      href="{% url 'store' %}"
+      class="inline-flex items-center justify-center bg-primary text-white font-label-md px-8 py-3.5 rounded-xl hover:bg-surface-tint transition-all active:scale-95 shadow-sm font-semibold gap-2"
+    >
+      <span class="material-symbols-outlined text-[20px]">storefront</span>
+      Start Shopping
+    </a>
+  </div>
+  {% else %}
+
+  <!-- Cart Grid Layout -->
+  <div
+    id="cartContentContainer"
+    class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start"
+  >
+    <!-- Cart Items List -->
+    <div class="lg:col-span-8 flex flex-col gap-stack-sm" id="cartItemsList">
+      {% for item in cart_items %}
+      <article
+        class="cart-item-card flex flex-col sm:flex-row bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-sm gap-stack-md transition-shadow hover:shadow-[0_4px_20px_rgba(0,0,0,0.08)] relative"
+        data-price="{{ item.product.price }}"
+        data-id="{{ item.product.id }}"
+      >
+        <div
+          class="w-full sm:w-32 h-32 flex-shrink-0 bg-surface-container rounded-lg overflow-hidden"
+        >
+          <a href="{{ item.product.get_url }}">
+            <img
+              class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+              src="{% if item.product.image %}{{ item.product.image.url }}{% else %}https://lh3.googleusercontent.com/aida-public/AB6AXuB6GV98cIuItoDOzPc36jXQSm8amiN4mJKMN_-Owk2eehETqLYGCkd-oqOBTf4P_aGVqRMeBvDw0jFnAtkCbzZ18qvy-YBTmdSslO1GgrlkXUZPo2ndCrEKRHUTN_4jtPqV7NXDW0EaHkAmIfKDYGhs5OLZrjgxkSbkj6Ln5oE52LziqDhM35vFHPsT6fGDspaSbM3Thym6vKNd1t8PUGsiNYK1yMWMByp2qlsMud1vnQzs-PNsiuYb{% endif %}"
+              alt="{{ item.product.product_name }}"
+            />
+          </a>
+        </div>
+        <div class="flex-grow flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <div>
+              <a
+                href="{{ item.product.get_url }}"
+                class="font-headline-sm text-headline-sm text-on-surface hover:text-primary transition-colors font-semibold block"
+              >
+                {{ item.product.product_name }}
+              </a>
+              <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                Category: {{ item.product.category.category_name }}
+              </p>
+              {% if item.product.stock < 5 and item.product.stock > 0 %}
+              <span
+                class="inline-block mt-2 font-label-sm text-label-sm bg-primary/10 text-primary px-2.5 py-0.5 rounded font-semibold"
+                >Low Stock</span
+              >
+              {% endif %}
+            </div>
+            <span
+              class="font-headline-sm text-headline-sm text-on-surface font-bold item-total-display"
+              >${{ item.sub_total|floatformat:2 }}</span
+            >
+          </div>
+          <div
+            class="flex items-center justify-between mt-stack-sm border-t border-outline-variant pt-stack-sm sm:border-t-0 sm:pt-0 sm:mt-0"
+          >
+            <div
+              class="flex items-center border border-outline-variant rounded-lg bg-surface"
+            >
+              <a
+                href="{% url 'remove_cart' item.product.id %}"
+                class="px-3 py-1.5 text-on-surface-variant hover:text-primary transition-colors focus:outline-none flex items-center justify-center"
+                title="Decrease quantity"
+              >
+                <span class="material-symbols-outlined text-sm">remove</span>
+              </a>
+              <span
+                class="font-label-md text-label-md px-3 border-x border-outline-variant item-qty font-semibold"
+                >{{ item.quantity }}</span
+              >
+              <a
+                href="{% url 'add_cart' item.product.id %}"
+                class="px-3 py-1.5 text-on-surface-variant hover:text-primary transition-colors focus:outline-none flex items-center justify-center"
+                title="Increase quantity"
+              >
+                <span class="material-symbols-outlined text-sm">add</span>
+              </a>
+            </div>
+            <div class="flex space-x-4">
+              <a
+                href="{% url 'remove_cart_item' item.product.id %}"
+                onclick="return confirm('Are you sure you want to remove {{ item.product.product_name|escapejs }} from your cart?')"
+                class="font-label-sm text-label-sm text-error hover:text-red-700 transition-colors underline decoration-2 underline-offset-4 font-medium"
+              >
+                Remove
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <!-- Order Summary Sidebar -->
+    <aside
+      class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md flex flex-col gap-stack-sm sticky top-28 shadow-sm"
+    >
+      <h2
+        class="font-headline-md text-headline-md text-on-surface border-b border-outline-variant pb-stack-sm font-bold"
+      >
+        Order Summary
+      </h2>
+
+      <div
+        class="flex flex-col gap-3 py-stack-sm border-b border-outline-variant"
+      >
+        <div
+          class="flex justify-between font-body-md text-body-md text-on-surface"
+        >
+          <span>Subtotal</span>
+          <span id="summarySubtotal" class="font-semibold">${{ total|floatformat:2 }}</span>
+        </div>
+        <div
+          class="flex justify-between font-body-md text-body-md text-on-surface-variant"
+        >
+          <span>Shipping (Estimated)</span>
+          <span id="summaryShipping">${{ shipping|floatformat:2 }}</span>
+        </div>
+        <div
+          class="flex justify-between font-body-md text-body-md text-on-surface-variant"
+        >
+          <span>Estimated Tax</span>
+          <span id="summaryTax">${{ tax|floatformat:2 }}</span>
+        </div>
+        <div
+          id="discountRow"
+          class="hidden justify-between font-body-md text-body-md text-primary font-semibold"
+        >
+          <span>Promo Discount</span>
+          <span id="summaryDiscount">-$0.00</span>
+        </div>
+      </div>
+
+      <div
+        class="flex justify-between font-headline-sm text-headline-sm text-on-surface py-2 font-bold"
+      >
+        <span>Grand Total</span>
+        <span id="summaryGrandTotal" class="text-primary">${{ grand_total|floatformat:2 }}</span>
+      </div>
+
+      <!-- Promo Code -->
+      <div class="mt-stack-sm flex flex-col gap-2">
+        <label
+          class="font-label-md text-label-md text-on-surface font-semibold"
+          for="promo"
+          >Promo Code</label
+        >
+        <div class="flex gap-2">
+          <input
+            class="flex-grow font-body-md text-body-md bg-surface border border-outline-variant rounded-lg px-3 py-2 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all uppercase"
+            id="promo"
+            placeholder="Try: LUXE10"
+            type="text"
+          />
+          <button
+            type="button"
+            onclick="applyPromo()"
+            class="bg-surface-container-high text-on-surface hover:bg-primary hover:text-white border border-outline-variant font-label-md text-label-md px-4 py-2 rounded-lg transition-colors font-semibold active:scale-95"
+          >
+            Apply
+          </button>
+        </div>
+      </div>
+
+      <!-- Checkout CTA -->
+      <button
+        type="button"
+        onclick="proceedToCheckout()"
+        class="w-full bg-primary text-white font-label-md text-label-md py-4 rounded-xl hover:bg-surface-tint transition-all mt-stack-md flex justify-center items-center gap-2 font-semibold shadow-sm active:scale-98"
+      >
+        Proceed to Checkout
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+
+      <!-- Trust Badges -->
+      <div
+        class="flex justify-center items-center gap-6 mt-stack-sm text-on-surface-variant pt-2 border-t border-outline-variant/40"
+      >
+        <div class="flex items-center gap-1 text-xs" title="Secure Payment">
+          <span class="material-symbols-outlined text-[18px]">lock</span> Secure
+          Payment
+        </div>
+        <div class="flex items-center gap-1 text-xs" title="Verified Retailer">
+          <span class="material-symbols-outlined text-[18px]"
+            >verified_user</span
+          >
+          Verified
+        </div>
+        <div class="flex items-center gap-1 text-xs" title="Fast Shipping">
+          <span class="material-symbols-outlined text-[18px]"
+            >local_shipping</span
+          >
+          Fast Delivery
+        </div>
+      </div>
+    </aside>
+  </div>
+  {% endif %}
+</main>
+
+<!-- Floating Toast Notification System -->
+<div
+  id="toastNotification"
+  class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 bg-surface-container-lowest border border-outline-variant text-on-surface px-5 py-3.5 rounded-xl shadow-2xl"
+>
+  <span
+    id="toastIcon"
+    class="material-symbols-outlined text-primary text-[24px]"
+    >check_circle</span
+  >
+  <div class="flex flex-col">
+    <span id="toastTitle" class="font-semibold text-sm">Action Successful</span>
+    <span id="toastMessage" class="text-xs text-on-surface-variant"
+      >Product updated.</span
+    >
+  </div>
+</div>
+
+<script>
+  let isDiscountApplied = false;
+  let discountRate = 0;
+  let toastTimeout;
+
+  const PROMO_CODES = { LUXE10: 0.1, SAVE10: 0.1, LUXE20: 0.2, VIP20: 0.2 };
+
+  function showToast(
+    title,
+    message,
+    iconName = "check_circle",
+    iconColor = "text-primary",
+  ) {
+    const toast = document.getElementById("toastNotification");
+    document.getElementById("toastTitle").innerText = title;
+    document.getElementById("toastMessage").innerText = message;
+    const toastIcon = document.getElementById("toastIcon");
+    toastIcon.innerText = iconName;
+    toastIcon.className = `material-symbols-outlined ${iconColor} text-[24px]`;
+
+    toast.classList.remove(
+      "translate-y-20",
+      "opacity-0",
+      "pointer-events-none",
+    );
+    toast.classList.add("translate-y-0", "opacity-100");
+
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.add("translate-y-20", "opacity-0", "pointer-events-none");
+      toast.classList.remove("translate-y-0", "opacity-100");
+    }, 3000);
+  }
+
+  function calculateTotals() {
+    const items = document.querySelectorAll(".cart-item-card");
+    if (items.length === 0) return;
+
+    let subtotal = 0;
+    let totalItems = 0;
+
+    items.forEach((item) => {
+      const price = parseFloat(item.getAttribute("data-price")) || 0;
+      const qtySpan = item.querySelector(".item-qty");
+      const qty = parseInt(qtySpan ? qtySpan.innerText.trim() : "1") || 1;
+      const itemTotal = price * qty;
+
+      const totalDisplay = item.querySelector(".item-total-display");
+      if (totalDisplay) totalDisplay.innerText = `$${itemTotal.toFixed(2)}`;
+
+      subtotal += itemTotal;
+      totalItems += qty;
+    });
+
+    const headerCount = document.getElementById("cartHeaderCount");
+    if (headerCount)
+      headerCount.innerText = `(${totalItems} Item${totalItems === 1 ? "" : "s"})`;
+
+    const shipping = subtotal > 0 ? 15.0 : 0.0;
+    const tax = subtotal * 0.083;
+    const discount = isDiscountApplied ? subtotal * discountRate : 0;
+    const grandTotal = Math.max(0, subtotal + shipping + tax - discount);
+
+    const discountRow = document.getElementById("discountRow");
+    if (discountRow) {
+      discountRow.classList.toggle("hidden", !isDiscountApplied);
+      discountRow.classList.toggle("flex", isDiscountApplied);
+      if (isDiscountApplied) {
+        document.getElementById("summaryDiscount").innerText =
+          `-$${discount.toFixed(2)}`;
+      }
+    }
+
+    const summarySubtotal = document.getElementById("summarySubtotal");
+    if (summarySubtotal) summarySubtotal.innerText = `$${subtotal.toFixed(2)}`;
+    const summaryShipping = document.getElementById("summaryShipping");
+    if (summaryShipping) summaryShipping.innerText = `$${shipping.toFixed(2)}`;
+    const summaryTax = document.getElementById("summaryTax");
+    if (summaryTax) summaryTax.innerText = `$${tax.toFixed(2)}`;
+    const summaryGrandTotal = document.getElementById("summaryGrandTotal");
+    if (summaryGrandTotal) summaryGrandTotal.innerText = `$${grandTotal.toFixed(2)}`;
+  }
+
+  function applyPromo() {
+    const input = document.getElementById("promo");
+    if (!input) return;
+    const code = input.value.trim().toUpperCase();
+
+    if (!code) {
+      showToast(
+        "Promo Code Required",
+        "Please enter a valid coupon code.",
+        "error",
+        "text-error",
+      );
+      return;
+    }
+
+    const rate = PROMO_CODES[code];
+    if (!rate) {
+      showToast(
+        "Invalid Code",
+        "The entered promo code is not recognized.",
+        "error",
+        "text-error",
+      );
+      return;
+    }
+
+    isDiscountApplied = true;
+    discountRate = rate;
+    calculateTotals();
+    const message =
+      rate >= 0.2
+        ? "20% VIP discount applied!"
+        : "10% discount has been applied to your order!";
+    showToast("Promo Code Applied", message, "local_offer", "text-primary");
+  }
+
+  function proceedToCheckout() {
+    showToast(
+      "Proceeding to Checkout",
+      "Redirecting you to the secure checkout step...",
+      "shopping_bag",
+      "text-primary",
+    );
+  }
+</script>
+
+{% endblock %}

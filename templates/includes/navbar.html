@@ -1,21 +1,50 @@
 {% load static %}
 <!-- TopNavBar -->
 <header class="bg-surface-container-lowest dark:bg-inverse-surface fixed top-0 w-full z-50 border-b border-outline-variant dark:border-outline">
-<div class="flex justify-between items-center h-20 px-margin-desktop max-w-container-max mx-auto">
-<a class="font-display-lg text-display-lg font-bold text-primary dark:text-inverse-primary tracking-tighter cursor-pointer active:scale-95" href="/">LUXE</a>
-<nav class="hidden md:flex items-center gap-8">
-<a class="text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 font-body-md text-body-md cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant transition-all duration-200" href="{% url 'store' %}">Store</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant transition-all duration-200" href="#">Categories</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant transition-all duration-200" href="#">Deals</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant transition-all duration-200" href="#">Orders</a>
-</nav>
-<div class="flex items-center gap-4 text-primary dark:text-inverse-primary">
-<button aria-label="shopping_cart" class="cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant p-2 rounded-full transition-all duration-200">
-<span class="material-symbols-outlined">shopping_cart</span>
-</button>
-<button aria-label="person" class="cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant p-2 rounded-full transition-all duration-200">
-<span class="material-symbols-outlined">person</span>
-</button>
-</div>
-</div>
+  <div class="flex justify-between items-center h-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+    <a class="font-display-lg text-display-lg font-bold text-primary dark:text-inverse-primary tracking-tighter cursor-pointer active:scale-95" href="{% url 'home' %}">LUXE</a>
+    
+    <nav class="hidden md:flex items-center gap-8">
+      <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 py-1" href="{% url 'store' %}">Store</a>
+      
+      <!-- Categories Dropdown -->
+      <div class="relative group">
+        <button type="button" class="flex items-center gap-1 text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 py-1">
+          <span>Categories</span>
+          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:rotate-180">expand_more</span>
+        </button>
+        <div class="absolute left-0 top-full pt-2 hidden group-hover:block z-50">
+          <div class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline rounded-xl shadow-xl py-2 min-w-[200px]">
+            <a href="{% url 'store' %}" class="block px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors font-semibold">
+              All Products
+            </a>
+            {% if links %}
+              <div class="border-t border-outline-variant/40 my-1"></div>
+              {% for category in links %}
+              <a href="{{ category.get_url }}" class="block px-4 py-2 text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors">
+                {{ category.category_name }}
+              </a>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 py-1" href="{% url 'store' %}">Deals</a>
+    </nav>
+
+    <div class="flex items-center gap-3 text-primary dark:text-inverse-primary">
+      <a href="{% url 'cart' %}" aria-label="shopping_cart" class="cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant p-2 rounded-full transition-all duration-200 block relative" title="View Cart">
+        <span class="material-symbols-outlined text-[24px]">shopping_cart</span>
+        {% if cart_count and cart_count > 0 %}
+        <span class="cart-badge absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-md animate-pulse">
+          {{ cart_count }}
+        </span>
+        {% endif %}
+      </a>
+      <button type="button" aria-label="person" class="cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant p-2 rounded-full transition-all duration-200" title="Account">
+        <span class="material-symbols-outlined text-[24px]">person</span>
+      </button>
+    </div>
+  </div>
 </header>

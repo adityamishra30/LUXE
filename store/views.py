@@ -8,16 +8,35 @@ def store(request, category_slug=None):
     categories = None
     products = None
 
-    if category_slug != None:
+    if category_slug is not None:
         categories = get_object_or_404(Category, slug=category_slug)
-        products = Product.objects.filter(category=categories, is_available=True).order_by('-created_date')
+        products = Product.objects.filter(category=categories, is_available=True)
     else:
-        products = Product.objects.filter(is_available=True).order_by('-created_date')
+        products = Product.objects.filter(is_available=True)
 
+    # Price range filtering
+    min_price = request.GET.get('min_price')
+    max_price = request.GET.get('max_price')
+    if min_price and min_price.isdigit():
+        products = products.filter(price__gte=int(min_price))
+    if max_price and max_price.isdigit():
+        products = products.filter(price__lte=int(max_price))
+
+    # Sorting
+    selected_sort = request.GET.get('sort', 'newest')
+    if selected_sort == 'price_asc':
+        products = products.order_by('price')
+    elif selected_sort == 'price_desc':
+        products = products.order_by('-price')
+    elif selected_sort == 'name_asc':
+        products = products.order_by('product_name')
+    else:
+        products = products.order_by('-created_date')
+
+    product_count = products.count()
     paginator = Paginator(products, 6)
     page = request.GET.get('page')
     paged_products = paginator.get_page(page)
-    product_count = products.count()
 
     latest_product = Product.objects.filter(is_available=True).order_by('-created_date').first()
 
@@ -26,6 +45,9 @@ def store(request, category_slug=None):
         'product_count': product_count,
         'selected_category': categories,
         'latest_product_id': latest_product.id if latest_product else None,
+        'selected_sort': selected_sort,
+        'min_price': min_price or '',
+        'max_price': max_price or '',
     }
     return render(request, 'store/store.html', context)
 
