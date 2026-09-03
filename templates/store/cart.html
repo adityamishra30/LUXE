@@ -55,8 +55,9 @@ LUXE{% endblock %} {% block content %}
         <span
           id="cartHeaderCount"
           class="text-on-surface-variant font-normal text-2xl"
-          >{% if quantity %}({{ quantity }} Item{{ quantity|pluralize }}){%
-          endif %}</span
+          >{% if quantity %}({{ quantity }} Item{{ quantity|pluralize }})
+            {%endif %}
+          </span
         >
       </h1>
     </div>
