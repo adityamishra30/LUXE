@@ -1,7 +1,5 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block title %}Shopping Cart | LUXE{% endblock %}
-{% block content %}
+{% extends 'base.html' %} {% load static %} {% block title %}Shopping Cart |
+LUXE{% endblock %} {% block content %}
 
 <!-- Main Content Canvas -->
 <main
@@ -22,13 +20,17 @@
               class="hover:text-primary transition-colors flex items-center"
               href="{% url 'home' %}"
             >
-              <span class="material-symbols-outlined text-[18px] mr-1">home</span>
+              <span class="material-symbols-outlined text-[18px] mr-1"
+                >home</span
+              >
               Home
             </a>
           </li>
           <li>
             <div class="flex items-center">
-              <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+              <span class="material-symbols-outlined text-[16px] mx-1"
+                >chevron_right</span
+              >
               <a
                 class="hover:text-primary transition-colors"
                 href="{% url 'store' %}"
@@ -38,7 +40,9 @@
           </li>
           <li aria-current="page">
             <div class="flex items-center">
-              <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+              <span class="material-symbols-outlined text-[16px] mx-1"
+                >chevron_right</span
+              >
               <span class="text-on-surface font-semibold">Shopping Cart</span>
             </div>
           </li>
@@ -51,7 +55,9 @@
         <span
           id="cartHeaderCount"
           class="text-on-surface-variant font-normal text-2xl"
-        >{% if quantity %}({{ quantity }} Item{{ quantity|pluralize }}){% endif %}</span>
+          >{% if quantity %}({{ quantity }} Item{{ quantity|pluralize }}){%
+          endif %}</span
+        >
       </h1>
     </div>
     <a
@@ -198,7 +204,9 @@
           class="flex justify-between font-body-md text-body-md text-on-surface"
         >
           <span>Subtotal</span>
-          <span id="summarySubtotal" class="font-semibold">${{ total|floatformat:2 }}</span>
+          <span id="summarySubtotal" class="font-semibold"
+            >${{ total|floatformat:2 }}</span
+          >
         </div>
         <div
           class="flex justify-between font-body-md text-body-md text-on-surface-variant"
@@ -225,7 +233,9 @@
         class="flex justify-between font-headline-sm text-headline-sm text-on-surface py-2 font-bold"
       >
         <span>Grand Total</span>
-        <span id="summaryGrandTotal" class="text-primary">${{ grand_total|floatformat:2 }}</span>
+        <span id="summaryGrandTotal" class="text-primary"
+          >${{ grand_total|floatformat:2 }}</span
+        >
       </div>
 
       <!-- Promo Code -->
@@ -386,7 +396,8 @@
     const summaryTax = document.getElementById("summaryTax");
     if (summaryTax) summaryTax.innerText = `$${tax.toFixed(2)}`;
     const summaryGrandTotal = document.getElementById("summaryGrandTotal");
-    if (summaryGrandTotal) summaryGrandTotal.innerText = `$${grandTotal.toFixed(2)}`;
+    if (summaryGrandTotal)
+      summaryGrandTotal.innerText = `$${grandTotal.toFixed(2)}`;
   }
 
   function applyPromo() {
