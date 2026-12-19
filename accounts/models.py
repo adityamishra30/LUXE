@@ -67,4 +67,25 @@ class Account(AbstractBaseUser):
     def has_module_perms(self,add_label):
         return True
 
+
+class Address(models.Model):
+    user = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='addresses')
+    label = models.CharField(max_length=50, default='Home')
+    full_name = models.CharField(max_length=150, blank=True)
+    phone = models.CharField(max_length=20, blank=True)
+    address_line_1 = models.CharField(max_length=150)
+    address_line_2 = models.CharField(max_length=150, blank=True)
+    city = models.CharField(max_length=50)
+    state = models.CharField(max_length=50)
+    country = models.CharField(max_length=50)
+    postal_code = models.CharField(max_length=20, blank=True)
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_default', '-created_at']
+
+    def __str__(self):
+        return f"{self.label} - {self.city} ({self.user.email})"
+
     

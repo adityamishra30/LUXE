@@ -32,6 +32,19 @@
     </ol>
   </nav>
 
+  {% if messages %}
+  <div class="flex flex-col gap-2 mb-6">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+      <span>{{ message }}</span>
+      <button type="button" onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <div class="grid grid-cols-1 md:grid-cols-2 gap-12 bg-surface-container-lowest p-6 md:p-10 rounded-2xl border border-outline-variant">
     <!-- Product Image -->
     <div class="aspect-[4/5] rounded-xl overflow-hidden bg-surface-container-high relative">
@@ -47,16 +60,20 @@
         <h1 class="text-3xl md:text-4xl font-bold text-on-surface mb-3">{{ single_product.product_name }}</h1>
         <div class="flex items-center gap-2 mb-6">
           <div class="flex text-amber-500">
-            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
-            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
-            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
-            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
-            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            {% for i in "12345" %}
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' {% if avg_rating >= forloop.counter %}1{% else %}0{% endif %};">star</span>
+            {% endfor %}
           </div>
-          <span class="text-sm text-on-surface-variant font-medium">(4.9 • 120 reviews)</span>
+          <span class="text-sm text-on-surface-variant font-medium">
+            {% if review_count > 0 %}
+              ({{ avg_rating|floatformat:1 }} • {{ review_count }} review{{ review_count|pluralize }})
+            {% else %}
+              (No reviews yet)
+            {% endif %}
+          </span>
         </div>
         <div class="text-3xl font-bold text-on-surface mb-6">${{ single_product.price }}</div>
-        
+
         <p class="text-on-surface-variant text-body-md mb-8 leading-relaxed">
           {% if single_product.description %}
             {{ single_product.description }}
@@ -75,7 +92,7 @@
         </div>
       </div>
 
-      <div class="flex gap-4 pt-6 border-t border-outline-variant">
+      <div class="flex flex-wrap gap-3 pt-6 border-t border-outline-variant">
         {% if single_product.stock <= 0 %}
         <button
           type="button"
@@ -92,12 +109,110 @@
           <span class="material-symbols-outlined">shopping_cart</span> Add to Cart
         </a>
         {% endif %}
+
+        <form method="POST" action="{% url 'toggle_wishlist' single_product.id %}">
+          {% csrf_token %}
+          <button
+            type="submit"
+            title="{% if in_wishlist %}Remove from Wishlist{% else %}Save to Wishlist{% endif %}"
+            class="h-full py-3.5 px-4 rounded-xl border transition-all font-semibold flex items-center justify-center gap-1.5 active:scale-95 {% if in_wishlist %}bg-red-50 border-red-200 text-red-600{% else %}bg-surface-container-high border-outline-variant text-on-surface hover:border-primary hover:text-primary{% endif %}"
+          >
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' {% if in_wishlist %}1{% else %}0{% endif %};">favorite</span>
+          </button>
+        </form>
+
         <a href="{% url 'store' %}" class="bg-surface-container-high text-on-surface py-3.5 px-6 rounded-xl hover:bg-surface-variant transition-all font-semibold active:scale-95 flex items-center">
           Back to Store
         </a>
       </div>
     </div>
   </div>
+
+  <!-- Customer Reviews Section -->
+  <section class="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Write / Edit Review Form -->
+    <div class="lg:col-span-5 bg-surface-container-lowest p-6 md:p-8 rounded-2xl border border-outline-variant">
+      <h2 class="text-xl font-bold text-on-surface mb-1">
+        {% if user_review %}Update Your Review{% else %}Write a Review{% endif %}
+      </h2>
+      <p class="text-sm text-on-surface-variant mb-5">Share your experience with this product.</p>
+
+      {% if user.is_authenticated %}
+      <form method="POST" action="{% url 'submit_review' single_product.id %}" class="flex flex-col gap-4">
+        {% csrf_token %}
+        <div>
+          <label for="rating" class="block text-xs font-semibold uppercase tracking-wider text-on-surface mb-1.5">Rating *</label>
+          <select id="rating" name="rating" required class="w-full bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option value="5" {% if user_review.rating == 5 or not user_review %}selected{% endif %}>★★★★★ — Excellent (5/5)</option>
+            <option value="4" {% if user_review.rating == 4 %}selected{% endif %}>★★★★☆ — Good (4/5)</option>
+            <option value="3" {% if user_review.rating == 3 %}selected{% endif %}>★★★☆☆ — Average (3/5)</option>
+            <option value="2" {% if user_review.rating == 2 %}selected{% endif %}>★★☆☆☆ — Fair (2/5)</option>
+            <option value="1" {% if user_review.rating == 1 %}selected{% endif %}>★☆☆☆☆ — Poor (1/5)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="subject" class="block text-xs font-semibold uppercase tracking-wider text-on-surface mb-1.5">Headline</label>
+          <input id="subject" name="subject" type="text" maxlength="100" value="{{ user_review.subject|default:'' }}" placeholder="Summarize your thoughts"
+                 class="w-full bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <div>
+          <label for="review" class="block text-xs font-semibold uppercase tracking-wider text-on-surface mb-1.5">Review</label>
+          <textarea id="review" name="review" rows="4" maxlength="1000" placeholder="What did you like or dislike?"
+                    class="w-full bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">{{ user_review.review|default:'' }}</textarea>
+        </div>
+
+        <button type="submit" class="bg-primary text-white py-3 px-6 rounded-xl font-semibold hover:bg-surface-tint transition-all active:scale-95">
+          {% if user_review %}Update Review{% else %}Submit Review{% endif %}
+        </button>
+      </form>
+      {% else %}
+      <div class="bg-surface rounded-xl p-5 border border-outline-variant/60 text-sm text-on-surface-variant">
+        Please <a href="{% url 'login' %}?next={{ request.path }}" class="text-primary font-semibold underline">sign in</a> to leave a review for this product.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Reviews List -->
+    <div class="lg:col-span-7 bg-surface-container-lowest p-6 md:p-8 rounded-2xl border border-outline-variant">
+      <h2 class="text-xl font-bold text-on-surface mb-5">Customer Reviews ({{ review_count }})</h2>
+
+      {% if reviews %}
+      <div class="flex flex-col divide-y divide-outline-variant/60">
+        {% for r in reviews %}
+        <article class="py-5 first:pt-0 last:pb-0">
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <div>
+              <p class="font-semibold text-sm text-on-surface">
+                {% if r.user.first_name %}{{ r.user.first_name }} {{ r.user.last_name }}{% else %}@{{ r.user.username }}{% endif %}
+              </p>
+              <div class="flex items-center gap-1 text-amber-500 mt-0.5">
+                {% for i in "12345" %}
+                  <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' {% if r.rating >= forloop.counter %}1{% else %}0{% endif %};">star</span>
+                {% endfor %}
+              </div>
+            </div>
+            <span class="text-xs text-on-surface-variant">{{ r.updated_at|date:"M j, Y" }}</span>
+          </div>
+          {% if r.subject %}
+          <h3 class="font-semibold text-sm text-on-surface mb-1">{{ r.subject }}</h3>
+          {% endif %}
+          {% if r.review %}
+          <p class="text-sm text-on-surface-variant leading-relaxed">{{ r.review }}</p>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-10 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[40px] opacity-40">rate_review</span>
+        <p class="font-semibold text-on-surface mt-2">No reviews yet</p>
+        <p class="text-sm mt-1">Be the first to share your thoughts on this product.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
 </main>
 
 {% endblock %}

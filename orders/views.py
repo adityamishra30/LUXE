@@ -21,12 +21,22 @@ def checkout(request):
         messages.info(request, 'Your cart is empty. Add items before checking out.')
         return redirect('store')
 
+    default_address = request.user.addresses.filter(is_default=True).first()
     initial = {
         'first_name': request.user.first_name,
         'last_name': request.user.last_name,
         'email': request.user.email,
-        'phone': request.user.phone,
+        'phone': (default_address.phone if default_address and default_address.phone else request.user.phone),
     }
+    if default_address:
+        initial.update({
+            'address_line_1': default_address.address_line_1,
+            'address_line_2': default_address.address_line_2,
+            'city': default_address.city,
+            'state': default_address.state,
+            'country': default_address.country,
+            'postal_code': default_address.postal_code,
+        })
     form = OrderForm(initial=initial)
 
     context = {

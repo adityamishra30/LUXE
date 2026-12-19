@@ -918,7 +918,7 @@
             <span class="material-symbols-outlined">favorite</span>
           </div>
           <div>
-            <div class="header-stat-number">5</div>
+            <div class="header-stat-number">{{ wishlist_count }}</div>
             <div class="header-stat-label">Saved Wishlist</div>
           </div>
         </div>
@@ -963,12 +963,22 @@
             </li>
 
             <li>
+              <button type="button" class="tab-btn" onclick="switchTab('tab-wishlist', this)">
+                <div class="tab-btn-content">
+                  <span class="material-symbols-outlined">favorite</span>
+                  <span>Saved Wishlist</span>
+                </div>
+                <span class="tab-count-badge">{{ wishlist_count }}</span>
+              </button>
+            </li>
+
+            <li>
               <button type="button" class="tab-btn" onclick="switchTab('tab-address', this)">
                 <div class="tab-btn-content">
                   <span class="material-symbols-outlined">location_on</span>
                   <span>Saved Addresses</span>
                 </div>
-                <span class="tab-count-badge">2</span>
+                <span class="tab-count-badge">{{ addresses_count }}</span>
               </button>
             </li>
 
@@ -1157,6 +1167,57 @@
           </div>
         </div>
 
+        <!-- PANEL: Saved Wishlist -->
+        <div id="tab-wishlist" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2 class="panel-card-title">
+                <span class="material-symbols-outlined" style="color: #006c49;">favorite</span>
+                Saved Wishlist
+              </h2>
+              <a href="{% url 'store' %}" class="btn-custom-secondary" style="padding: 0.4rem 0.875rem; font-size: 0.75rem;">
+                <span>Explore Store</span>
+              </a>
+            </div>
+
+            {% if wishlist_items %}
+            <div class="address-cards-grid">
+              {% for w in wishlist_items %}
+              <div class="address-box" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+                <div>
+                  <a href="{{ w.product.get_url }}" class="address-title" style="display: block; text-decoration: none; color: #191c1e;">
+                    {{ w.product.product_name }}
+                  </a>
+                  <div class="address-text">
+                    {{ w.product.category.category_name }} • <strong>${{ w.product.price }}</strong>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  {% if w.product.stock > 0 %}
+                  <a href="{% url 'add_cart' w.product.id %}" class="btn-custom-primary" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">Add to Cart</a>
+                  {% else %}
+                  <span class="btn-custom-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; opacity: 0.6;">Out of Stock</span>
+                  {% endif %}
+                  <form method="POST" action="{% url 'toggle_wishlist' w.product.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'profile' %}#wishlist" />
+                    <button type="submit" class="btn-custom-danger" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">Remove</button>
+                  </form>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: #565e74;">
+              <span class="material-symbols-outlined" style="font-size: 3rem; color: #006c49; opacity: 0.5;">favorite</span>
+              <p style="font-size: 1rem; font-weight: 600; color: #191c1e; margin-top: 0.75rem;">Your wishlist is empty</p>
+              <p style="font-size: 0.875rem; margin-top: 0.25rem;">Save products you love from any product page.</p>
+              <a href="{% url 'store' %}" class="btn-custom-primary" style="margin-top: 1.25rem;">Browse Products</a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
         <!-- PANEL 3: Saved Addresses -->
         <div id="tab-address" class="tab-panel">
           <div class="panel-card">
@@ -1171,39 +1232,43 @@
               </button>
             </div>
 
+            {% if addresses %}
             <div class="address-cards-grid">
-              <!-- Default Address -->
-              <div class="address-box is-default">
+              {% for addr in addresses %}
+              <div class="address-box {% if addr.is_default %}is-default{% endif %}">
+                {% if addr.is_default %}
                 <span class="address-tag">Default</span>
-                <div class="address-title">Home Address</div>
+                {% endif %}
+                <div class="address-title">{{ addr.label }}</div>
                 <div class="address-text">
-                  <strong>{% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}@{{ user.username }}{% endif %}</strong><br/>
-                  123 Luxury Avenue, Suite 400<br/>
-                  Beverly Hills, CA 90210<br/>
-                  United States<br/>
-                  Phone: {{ user.phone|default:"+91 9876543210" }}
+                  <strong>{{ addr.full_name|default:user.username }}</strong><br/>
+                  {{ addr.address_line_1 }}{% if addr.address_line_2 %}, {{ addr.address_line_2 }}{% endif %}<br/>
+                  {{ addr.city }}, {{ addr.state }}{% if addr.postal_code %} {{ addr.postal_code }}{% endif %}<br/>
+                  {{ addr.country }}{% if addr.phone %}<br/>Phone: {{ addr.phone }}{% endif %}
                 </div>
-                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
-                  <button type="button" class="btn-custom-secondary" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;" onclick="openAddressModal()">Edit</button>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  {% if not addr.is_default %}
+                  <form method="POST" action="{% url 'set_default_address' addr.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-custom-secondary" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;">Set Default</button>
+                  </form>
+                  {% endif %}
+                  <form method="POST" action="{% url 'delete_address' addr.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-custom-danger" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;">Delete</button>
+                  </form>
                 </div>
               </div>
-
-              <!-- Secondary Address -->
-              <div class="address-box">
-                <div class="address-title">Office Address</div>
-                <div class="address-text">
-                  <strong>{% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}@{{ user.username }}{% endif %}</strong><br/>
-                  742 Evergreen Terrace, Floor 12<br/>
-                  San Francisco, CA 94105<br/>
-                  United States<br/>
-                  Phone: {{ user.phone|default:"+91 9876543210" }}
-                </div>
-                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
-                  <button type="button" class="btn-custom-secondary" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;" onclick="openAddressModal()">Edit</button>
-                  <button type="button" class="btn-custom-secondary" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;" onclick="alert('Set as default address!')">Set Default</button>
-                </div>
-              </div>
+              {% endfor %}
             </div>
+            {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: #565e74;">
+              <span class="material-symbols-outlined" style="font-size: 3rem; color: #006c49; opacity: 0.5;">location_on</span>
+              <p style="font-size: 1rem; font-weight: 600; color: #191c1e; margin-top: 0.75rem;">No saved addresses yet</p>
+              <p style="font-size: 0.875rem; margin-top: 0.25rem;">Add a default address to speed up checkout.</p>
+              <button type="button" class="btn-custom-primary" style="margin-top: 1.25rem;" onclick="openAddressModal()">Add Address</button>
+            </div>
+            {% endif %}
           </div>
         </div>
 
@@ -1311,26 +1376,52 @@
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
-    <form onsubmit="event.preventDefault(); alert('Address saved successfully!'); closeAddressModal();">
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        <div class="form-field-group">
-          <label class="form-field-label">Address Title</label>
-          <input type="text" placeholder="e.g. Home, Office" class="form-field-input" required />
-        </div>
-        <div class="form-field-group">
-          <label class="form-field-label">Street Address</label>
-          <input type="text" placeholder="123 Luxury Way" class="form-field-input" required />
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+    <form method="POST" action="{% url 'profile' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action_type" value="add_address" />
+      <div style="display: flex; flex-direction: column; gap: 0.875rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem;">
           <div class="form-field-group">
-            <label class="form-field-label">City</label>
-            <input type="text" placeholder="Beverly Hills" class="form-field-input" required />
+            <label class="form-field-label">Address Label</label>
+            <input type="text" name="label" placeholder="Home, Office" value="Home" class="form-field-input" required />
           </div>
           <div class="form-field-group">
-            <label class="form-field-label">Zip Code</label>
-            <input type="text" placeholder="90210" class="form-field-input" required />
+            <label class="form-field-label">Phone</label>
+            <input type="tel" name="phone" value="{{ user.phone }}" placeholder="+1 555 0100" class="form-field-input" />
           </div>
         </div>
+        <div class="form-field-group">
+          <label class="form-field-label">Street Address *</label>
+          <input type="text" name="address_line_1" placeholder="123 Luxury Way" class="form-field-input" required />
+        </div>
+        <div class="form-field-group">
+          <label class="form-field-label">Apt / Suite (Optional)</label>
+          <input type="text" name="address_line_2" placeholder="Suite 400" class="form-field-input" />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem;">
+          <div class="form-field-group">
+            <label class="form-field-label">City *</label>
+            <input type="text" name="city" placeholder="Beverly Hills" class="form-field-input" required />
+          </div>
+          <div class="form-field-group">
+            <label class="form-field-label">State *</label>
+            <input type="text" name="state" placeholder="CA" class="form-field-input" required />
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem;">
+          <div class="form-field-group">
+            <label class="form-field-label">Country *</label>
+            <input type="text" name="country" placeholder="USA" class="form-field-input" required />
+          </div>
+          <div class="form-field-group">
+            <label class="form-field-label">Postal Code</label>
+            <input type="text" name="postal_code" placeholder="90210" class="form-field-input" />
+          </div>
+        </div>
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: #3c4a42;">
+          <input type="checkbox" name="is_default" checked />
+          Set as default shipping address
+        </label>
       </div>
       <div style="margin-top: 1.5rem; text-align: right; display: flex; justify-content: flex-end; gap: 0.75rem;">
         <button type="button" class="btn-custom-secondary" onclick="closeAddressModal()">Cancel</button>

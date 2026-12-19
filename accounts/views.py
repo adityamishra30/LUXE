@@ -5,9 +5,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from cart.views import merge_guest_cart_to_user
 from orders.models import Order
+from store.models import WishlistItem
 
 from .forms import RegistrationForm
-from .models import Account
+from .models import Account, Address
 
 
 def register(request):
@@ -147,12 +148,84 @@ def profile(request):
                 messages.success(request, 'Password changed successfully!')
             return redirect('profile')
 
+        elif action_type == 'add_address':
+            label = request.POST.get('label', 'Home').strip() or 'Home'
+            full_name = request.POST.get('full_name', '').strip()
+            phone = request.POST.get('phone', '').strip()
+            address_line_1 = request.POST.get('address_line_1', '').strip()
+            address_line_2 = request.POST.get('address_line_2', '').strip()
+            city = request.POST.get('city', '').strip()
+            state = request.POST.get('state', '').strip()
+            country = request.POST.get('country', '').strip()
+            postal_code = request.POST.get('postal_code', '').strip()
+            make_default = request.POST.get('is_default') == 'on'
+
+            if not (address_line_1 and city and state and country):
+                messages.error(request, 'Please fill in address line 1, city, state, and country.')
+                return redirect('profile')
+
+            has_existing = Address.objects.filter(user=request.user).exists()
+            if make_default or not has_existing:
+                Address.objects.filter(user=request.user, is_default=True).update(is_default=False)
+                is_default = True
+            else:
+                is_default = False
+
+            Address.objects.create(
+                user=request.user,
+                label=label,
+                full_name=full_name or f'{request.user.first_name} {request.user.last_name}'.strip(),
+                phone=phone or request.user.phone,
+                address_line_1=address_line_1,
+                address_line_2=address_line_2,
+                city=city,
+                state=state,
+                country=country,
+                postal_code=postal_code,
+                is_default=is_default,
+            )
+            messages.success(request, 'Shipping address saved!')
+            return redirect('profile')
+
     orders = Order.objects.filter(user=request.user, is_ordered=True).prefetch_related('items__product').order_by('-created_at')
     orders_count = orders.count()
     in_transit_count = orders.filter(status__in=['Accepted', 'Shipped']).count()
+    addresses = Address.objects.filter(user=request.user)
+    wishlist_items = WishlistItem.objects.filter(user=request.user).select_related('product', 'product__category')
     context = {
         'orders': orders,
         'orders_count': orders_count,
         'in_transit_count': in_transit_count,
+        'addresses': addresses,
+        'addresses_count': addresses.count(),
+        'wishlist_items': wishlist_items,
+        'wishlist_count': wishlist_items.count(),
     }
     return render(request, 'accounts/profile.html', context)
+
+
+def set_default_address(request, address_id):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    if request.method == 'POST':
+        Address.objects.filter(user=request.user, is_default=True).update(is_default=False)
+        Address.objects.filter(id=address_id, user=request.user).update(is_default=True)
+        messages.success(request, 'Default shipping address updated.')
+    return redirect('profile')
+
+
+def delete_address(request, address_id):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    if request.method == 'POST':
+        addr = Address.objects.filter(id=address_id, user=request.user).first()
+        if addr:
+            was_default = addr.is_default
+            addr.delete()
+            if was_default:
+                next_addr = Address.objects.filter(user=request.user).first()
+                if next_addr:
+                    next_addr.is_default = True
+                    next_addr.save(update_fields=['is_default'])
+            messages.info(request, 'Address removed.')
+    return redirect('profile')
