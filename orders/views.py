@@ -3,47 +3,21 @@ import uuid
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from cart.models import Cart, CartItem
-from cart.views import _cart_id
+from cart.models import CartItem
+from cart.views import get_cart_summary
 from store.models import Product
 
 from .forms import OrderForm
 from .models import Order, OrderProduct, Payment
 
-FLAT_SHIPPING = 15.00
-TAX_RATE = 0.09
-
-
-def _get_cart_summary(request):
-    cart_items = []
-    total = 0
-    quantity = 0
-    tax = 0
-    shipping = 0
-    grand_total = 0
-    try:
-        cart = Cart.objects.get(cart_id=_cart_id(request))
-        cart_items = list(CartItem.objects.filter(cart=cart, is_active=True).select_related('product', 'product__category'))
-        for item in cart_items:
-            total += item.product.price * item.quantity
-            quantity += item.quantity
-        if total > 0:
-            shipping = FLAT_SHIPPING
-            tax = round(total * TAX_RATE, 2)
-            grand_total = round(total + shipping + tax, 2)
-    except ObjectDoesNotExist:
-        pass
-    return cart_items, total, quantity, tax, shipping, grand_total
-
 
 @login_required(login_url='login')
 def checkout(request):
-    cart_items, total, quantity, tax, shipping, grand_total = _get_cart_summary(request)
-    if not cart_items:
+    summary = get_cart_summary(request)
+    if not summary['cart_items']:
         messages.info(request, 'Your cart is empty. Add items before checking out.')
         return redirect('store')
 
@@ -57,12 +31,7 @@ def checkout(request):
 
     context = {
         'form': form,
-        'cart_items': cart_items,
-        'total': total,
-        'quantity': quantity,
-        'tax': tax,
-        'shipping': shipping,
-        'grand_total': grand_total,
+        **summary,
     }
     return render(request, 'orders/checkout.html', context)
 
@@ -72,8 +41,8 @@ def place_order(request):
     if request.method != 'POST':
         return redirect('checkout')
 
-    cart_items, total, quantity, tax, shipping, grand_total = _get_cart_summary(request)
-    if not cart_items:
+    summary = get_cart_summary(request)
+    if not summary['cart_items']:
         messages.info(request, 'Your cart is empty.')
         return redirect('store')
 
@@ -82,20 +51,17 @@ def place_order(request):
         messages.error(request, 'Please fill in all required shipping details.')
         context = {
             'form': form,
-            'cart_items': cart_items,
-            'total': total,
-            'quantity': quantity,
-            'tax': tax,
-            'shipping': shipping,
-            'grand_total': grand_total,
+            **summary,
         }
         return render(request, 'orders/checkout.html', context)
 
     order = form.save(commit=False)
     order.user = request.user
-    order.order_total = grand_total
-    order.tax = tax
-    order.shipping = shipping
+    order.order_total = summary['grand_total']
+    order.tax = summary['tax']
+    order.shipping = summary['shipping']
+    order.discount = summary['discount']
+    order.promo_code = summary['promo_code']
     order.ip = request.META.get('REMOTE_ADDR', '')
     current_date = datetime.date.today().strftime('%Y%m%d')
     order.order_number = f"LX-{current_date}-{uuid.uuid4().hex[:6].upper()}"
@@ -110,7 +76,8 @@ def payment(request, order_number):
     if order.is_ordered:
         return redirect('order_complete', order_number=order.order_number)
 
-    cart_items, total, quantity, tax, shipping, grand_total = _get_cart_summary(request)
+    summary = get_cart_summary(request)
+    cart_items = summary['cart_items']
     if not cart_items:
         messages.info(request, 'Your cart is empty.')
         return redirect('store')
@@ -137,15 +104,17 @@ def payment(request, order_number):
                 user=request.user,
                 payment_id=f"PAY-{uuid.uuid4().hex[:10].upper()}",
                 payment_method=payment_method,
-                amount_paid=f"{grand_total:.2f}",
+                amount_paid=f"{summary['grand_total']:.2f}",
                 status=pay_status,
             )
 
             # Confirm order
             order.payment = payment_obj
-            order.order_total = grand_total
-            order.tax = tax
-            order.shipping = shipping
+            order.order_total = summary['grand_total']
+            order.tax = summary['tax']
+            order.shipping = summary['shipping']
+            order.discount = summary['discount']
+            order.promo_code = summary['promo_code']
             order.is_ordered = True
             order.status = 'Accepted'
             order.save()
@@ -165,21 +134,16 @@ def payment(request, order_number):
                 product.stock = max(0, product.stock - item.quantity)
                 product.save(update_fields=['stock'])
 
-            # Clear cart items for this session
-            cart = Cart.objects.get(cart_id=_cart_id(request))
-            CartItem.objects.filter(cart=cart).delete()
+            # Clear user's cart items and promo code
+            CartItem.objects.filter(user=request.user).delete()
+            request.session.pop('promo_code', None)
 
         messages.success(request, f'Order {order.order_number} placed successfully!')
         return redirect('order_complete', order_number=order.order_number)
 
     context = {
         'order': order,
-        'cart_items': cart_items,
-        'total': total,
-        'quantity': quantity,
-        'tax': tax,
-        'shipping': shipping,
-        'grand_total': grand_total,
+        **summary,
     }
     return render(request, 'orders/payment.html', context)
 

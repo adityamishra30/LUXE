@@ -70,6 +70,22 @@ LUXE{% endblock %} {% block content %}
     </a>
   </header>
 
+  {% if messages %}
+  <div class="flex flex-col gap-2">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}check_circle{% endif %}</span>
+        <span>{{ message }}</span>
+      </div>
+      <button type="button" onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   {% if not cart_items %}
   <!-- Empty Cart State -->
   <div
@@ -221,13 +237,12 @@ LUXE{% endblock %} {% block content %}
           <span>Estimated Tax</span>
           <span id="summaryTax">${{ tax|floatformat:2 }}</span>
         </div>
-        <div
-          id="discountRow"
-          class="hidden justify-between font-body-md text-body-md text-primary font-semibold"
-        >
-          <span>Promo Discount</span>
-          <span id="summaryDiscount">-$0.00</span>
+        {% if promo_code and discount > 0 %}
+        <div class="flex justify-between font-body-md text-body-md text-primary font-semibold">
+          <span>Promo ({{ promo_code }}) <a href="{% url 'remove_promo' %}" class="text-xs text-error underline ml-1 font-normal">Remove</a></span>
+          <span id="summaryDiscount">-${{ discount|floatformat:2 }}</span>
         </div>
+        {% endif %}
       </div>
 
       <div
@@ -240,7 +255,8 @@ LUXE{% endblock %} {% block content %}
       </div>
 
       <!-- Promo Code -->
-      <div class="mt-stack-sm flex flex-col gap-2">
+      <form method="POST" action="{% url 'apply_promo' %}" class="mt-stack-sm flex flex-col gap-2">
+        {% csrf_token %}
         <label
           class="font-label-md text-label-md text-on-surface font-semibold"
           for="promo"
@@ -250,18 +266,19 @@ LUXE{% endblock %} {% block content %}
           <input
             class="flex-grow font-body-md text-body-md bg-surface border border-outline-variant rounded-lg px-3 py-2 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all uppercase"
             id="promo"
+            name="promo_code"
+            value="{{ promo_code }}"
             placeholder="Try: LUXE10"
             type="text"
           />
           <button
-            type="button"
-            onclick="applyPromo()"
+            type="submit"
             class="bg-surface-container-high text-on-surface hover:bg-primary hover:text-white border border-outline-variant font-label-md text-label-md px-4 py-2 rounded-lg transition-colors font-semibold active:scale-95"
           >
             Apply
           </button>
         </div>
-      </div>
+      </form>
 
       <!-- Checkout CTA -->
       <a

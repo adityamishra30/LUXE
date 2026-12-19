@@ -41,6 +41,8 @@ class Order(models.Model):
     order_total = models.FloatField()
     tax = models.FloatField()
     shipping = models.FloatField(default=0.0)
+    discount = models.FloatField(default=0.0)
+    promo_code = models.CharField(max_length=30, blank=True)
     status = models.CharField(max_length=20, choices=STATUS, default='New')
     ip = models.CharField(max_length=45, blank=True)
     is_ordered = models.BooleanField(default=False)
@@ -57,7 +59,7 @@ class Order(models.Model):
         return ', '.join(parts)
 
     def subtotal(self):
-        return round(max(0.0, self.order_total - self.tax - self.shipping), 2)
+        return round(max(0.0, self.order_total - self.tax - self.shipping + self.discount), 2)
 
     def __str__(self):
         return self.order_number

@@ -324,6 +324,9 @@
     <!-- Form -->
     <form action="{% url 'login' %}" method="POST">
       {% csrf_token %}
+      {% if next %}
+      <input type="hidden" name="next" value="{{ next }}" />
+      {% endif %}
 
       <!-- Email Address -->
       <div class="auth-form-group">

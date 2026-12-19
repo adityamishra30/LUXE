@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import Account
-from cart.models import Cart, CartItem
+from cart.models import CartItem
 from category.models import Category
 from store.models import Product
 
@@ -33,7 +33,7 @@ class OrderFlowTests(TestCase):
             category=self.category,
         )
 
-    def _add_product_to_session_cart(self):
+    def _add_product_to_cart(self):
         self.client.get(reverse('add_cart', args=[self.product.id]))
 
     def test_checkout_redirects_anonymous_user(self):
@@ -47,16 +47,21 @@ class OrderFlowTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, reverse('store'))
 
-    def test_full_checkout_payment_and_profile_history(self):
+    def test_full_checkout_payment_with_promo_and_profile_history(self):
         self.client.force_login(self.user)
-        self._add_product_to_session_cart()
+        self._add_product_to_cart()
 
-        # Checkout page renders with cart summary
+        # Apply server-side promo code (10% off $100 = $10 discount)
+        promo_resp = self.client.post(reverse('apply_promo'), {'promo_code': 'LUXE10'})
+        self.assertEqual(promo_resp.status_code, 302)
+
+        # Checkout page renders with cart summary & promo
         resp = self.client.get(reverse('checkout'))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'LUXE Emerald Watch')
+        self.assertContains(resp, 'LUXE10')
 
-        # Place order
+        # Place order: taxable = 90, tax = 8.10, shipping = 15.00, total = 113.10
         resp = self.client.post(reverse('place_order'), {
             'first_name': 'Alice',
             'last_name': 'Smith',
@@ -73,7 +78,9 @@ class OrderFlowTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         order = Order.objects.get(user=self.user)
         self.assertFalse(order.is_ordered)
-        self.assertEqual(order.order_total, 124.0)  # 100 + 15 shipping + 9 tax
+        self.assertEqual(order.promo_code, 'LUXE10')
+        self.assertEqual(order.discount, 10.0)
+        self.assertEqual(order.order_total, 113.1)
 
         # Payment page renders
         pay_url = reverse('payment', args=[order.order_number])
@@ -93,12 +100,9 @@ class OrderFlowTests(TestCase):
         self.assertEqual(order.status, 'Accepted')
         self.assertEqual(Payment.objects.filter(user=self.user).count(), 1)
         self.assertEqual(OrderProduct.objects.filter(order=order).count(), 1)
-        self.assertEqual(self.product.stock, 9)  # Stock deducted
-
-        # Cart cleared
-        session_key = self.client.session.session_key
-        cart = Cart.objects.get(cart_id=session_key)
-        self.assertEqual(CartItem.objects.filter(cart=cart).count(), 0)
+        self.assertEqual(self.product.stock, 9)
+        self.assertEqual(CartItem.objects.filter(user=self.user).count(), 0)
+        self.assertNotIn('promo_code', self.client.session)
 
         # Order complete and order detail pages render
         complete_resp = self.client.get(reverse('order_complete', args=[order.order_number]))

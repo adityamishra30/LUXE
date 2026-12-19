@@ -163,6 +163,12 @@
           <span>Subtotal</span>
           <span class="font-semibold">${{ total|floatformat:2 }}</span>
         </div>
+        {% if promo_code and discount > 0 %}
+        <div class="flex justify-between font-body-md text-body-md text-primary font-semibold">
+          <span>Promo ({{ promo_code }})</span>
+          <span>-${{ discount|floatformat:2 }}</span>
+        </div>
+        {% endif %}
         <div class="flex justify-between font-body-md text-body-md text-on-surface-variant">
           <span>Shipping</span>
           <span>${{ shipping|floatformat:2 }}</span>

@@ -70,6 +70,12 @@
         <span>Subtotal</span>
         <span>${{ subtotal|floatformat:2 }}</span>
       </div>
+      {% if order.discount > 0 %}
+      <div class="flex justify-between text-primary font-semibold">
+        <span>Promo ({{ order.promo_code }})</span>
+        <span>-${{ order.discount|floatformat:2 }}</span>
+      </div>
+      {% endif %}
       <div class="flex justify-between text-on-surface-variant">
         <span>Shipping</span>
         <span>${{ order.shipping|floatformat:2 }}</span>
