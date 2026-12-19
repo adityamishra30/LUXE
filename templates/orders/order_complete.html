@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed | LUXE{% endblock %}
+
+{% block content %}
+<main class="flex-grow flex flex-col w-full px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto py-stack-lg">
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 md:p-10 shadow-sm">
+    <!-- Success Header -->
+    <div class="text-center border-b border-outline-variant pb-8 mb-8">
+      <div class="w-16 h-16 bg-emerald-100 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
+        <span class="material-symbols-outlined text-[36px]">check_circle</span>
+      </div>
+      <h1 class="font-headline-md text-headline-md md:font-display-lg md:text-display-lg text-on-surface font-bold">
+        Thank You for Your Order!
+      </h1>
+      <p class="text-on-surface-variant mt-2">
+        Your order <strong class="text-on-surface">{{ order.order_number }}</strong> has been confirmed and is being prepared.
+      </p>
+    </div>
+
+    <!-- Order Meta Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 text-sm">
+      <div class="bg-surface rounded-xl p-5 border border-outline-variant/60">
+        <h3 class="font-bold text-on-surface mb-2 uppercase text-xs tracking-wider">Shipping To</h3>
+        <p class="font-semibold text-on-surface">{{ order.full_name }}</p>
+        <p class="text-on-surface-variant">{{ order.full_address }}</p>
+        <p class="text-on-surface-variant">{{ order.city }}, {{ order.state }}{% if order.postal_code %} {{ order.postal_code }}{% endif %}, {{ order.country }}</p>
+        <p class="text-on-surface-variant mt-1">{{ order.phone }}</p>
+      </div>
+
+      <div class="bg-surface rounded-xl p-5 border border-outline-variant/60">
+        <h3 class="font-bold text-on-surface mb-2 uppercase text-xs tracking-wider">Order & Payment Info</h3>
+        <p class="text-on-surface-variant"><span class="font-medium text-on-surface">Order #:</span> {{ order.order_number }}</p>
+        {% if order.payment %}
+        <p class="text-on-surface-variant"><span class="font-medium text-on-surface">Transaction ID:</span> {{ order.payment.payment_id }}</p>
+        <p class="text-on-surface-variant"><span class="font-medium text-on-surface">Method:</span> {{ order.payment.payment_method }}</p>
+        <p class="text-on-surface-variant"><span class="font-medium text-on-surface">Payment Status:</span> {{ order.payment.status }}</p>
+        {% endif %}
+        <p class="text-on-surface-variant"><span class="font-medium text-on-surface">Date:</span> {{ order.created_at|date:"F j, Y" }}</p>
+      </div>
+    </div>
+
+    <!-- Ordered Items -->
+    <h3 class="font-bold text-on-surface mb-3">Order Items</h3>
+    <div class="border border-outline-variant rounded-xl overflow-hidden mb-6">
+      <table class="w-full text-sm">
+        <thead class="bg-surface text-on-surface-variant text-xs uppercase">
+          <tr>
+            <th class="text-left py-3 px-4">Product</th>
+            <th class="text-center py-3 px-4">Qty</th>
+            <th class="text-right py-3 px-4">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant/60">
+          {% for item in order_products %}
+          <tr>
+            <td class="py-3 px-4 font-medium text-on-surface">{{ item.product.product_name }}</td>
+            <td class="py-3 px-4 text-center text-on-surface-variant">{{ item.quantity }}</td>
+            <td class="py-3 px-4 text-right font-semibold text-on-surface">${{ item.sub_total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Totals -->
+    <div class="max-w-xs ml-auto flex flex-col gap-2 text-sm mb-8">
+      <div class="flex justify-between text-on-surface-variant">
+        <span>Subtotal</span>
+        <span>${{ subtotal|floatformat:2 }}</span>
+      </div>
+      <div class="flex justify-between text-on-surface-variant">
+        <span>Shipping</span>
+        <span>${{ order.shipping|floatformat:2 }}</span>
+      </div>
+      <div class="flex justify-between text-on-surface-variant">
+        <span>Tax</span>
+        <span>${{ order.tax|floatformat:2 }}</span>
+      </div>
+      <div class="flex justify-between font-bold text-base text-on-surface border-t border-outline-variant pt-2 mt-1">
+        <span>Grand Total</span>
+        <span class="text-primary">${{ order.order_total|floatformat:2 }}</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="{% url 'profile' %}#orders" class="inline-flex items-center justify-center gap-2 bg-primary text-white font-semibold px-6 py-3 rounded-xl hover:bg-surface-tint transition-all">
+        <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+        View Order History
+      </a>
+      <a href="{% url 'store' %}" class="inline-flex items-center justify-center gap-2 bg-surface-container-high text-on-surface border border-outline-variant font-semibold px-6 py-3 rounded-xl hover:bg-surface-container transition-all">
+        <span class="material-symbols-outlined text-[20px]">storefront</span>
+        Continue Shopping
+      </a>
+    </div>
+  </div>
+</main>
+{% endblock %}

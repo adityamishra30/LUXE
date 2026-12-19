@@ -80,7 +80,7 @@ def cart(request, total=0, quantity=0, cart_items=None):
             quantity += cart_item.quantity
         if total > 0:
             shipping = 15.00
-            tax = round(total * 0.083, 2)
+            tax = round(total * 0.09,2)
             grand_total = round(total + shipping + tax, 2)
     except ObjectDoesNotExist:
         pass

@@ -264,14 +264,13 @@ LUXE{% endblock %} {% block content %}
       </div>
 
       <!-- Checkout CTA -->
-      <button
-        type="button"
-        onclick="proceedToCheckout()"
+      <a
+        href="{% url 'checkout' %}"
         class="w-full bg-primary text-white font-label-md text-label-md py-4 rounded-xl hover:bg-surface-tint transition-all mt-stack-md flex justify-center items-center gap-2 font-semibold shadow-sm active:scale-98"
       >
         Proceed to Checkout
         <span class="material-symbols-outlined">arrow_forward</span>
-      </button>
+      </a>
 
       <!-- Trust Badges -->
       <div

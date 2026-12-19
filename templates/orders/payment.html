@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment | LUXE{% endblock %}
+
+{% block content %}
+<main class="flex-grow flex flex-col w-full px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto py-stack-lg gap-gutter">
+  <header class="mb-stack-sm border-b border-outline-variant pb-stack-sm flex justify-between items-end">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-primary mb-1">Step 2 of 2 • Order {{ order.order_number }}</p>
+      <h1 class="font-headline-md text-headline-md text-on-surface md:font-display-lg md:text-display-lg tracking-tight">
+        Review & Payment
+      </h1>
+    </div>
+    <a href="{% url 'checkout' %}" class="hidden sm:inline-flex items-center gap-1 font-label-sm text-primary hover:underline font-semibold pb-1">
+      <span class="material-symbols-outlined text-[18px]">edit</span>
+      Edit Shipping
+    </a>
+  </header>
+
+  <form method="POST" action="{% url 'payment' order.order_number %}" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+    {% csrf_token %}
+
+    <!-- Left Column: Shipping Summary + Payment Method -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      <!-- Shipping Summary Card -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-sm">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-3 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">location_on</span>
+          Shipping Address
+        </h2>
+        <div class="text-sm text-on-surface-variant leading-relaxed">
+          <p class="font-semibold text-on-surface">{{ order.full_name }}</p>
+          <p>{{ order.full_address }}</p>
+          <p>{{ order.city }}, {{ order.state }}{% if order.postal_code %} {{ order.postal_code }}{% endif %}, {{ order.country }}</p>
+          <p class="mt-1">Email: {{ order.email }} • Phone: {{ order.phone }}</p>
+          {% if order.order_note %}
+          <p class="mt-2 italic">Note: "{{ order.order_note }}"</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Payment Method Picker -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-sm">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">credit_card</span>
+          Select Payment Method
+        </h2>
+
+        <div class="flex flex-col gap-3">
+          <label class="flex items-start gap-3 p-4 border border-outline-variant rounded-xl cursor-pointer hover:border-primary transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <input type="radio" name="payment_method" value="Card" checked class="mt-1 accent-emerald-700" />
+            <div class="flex-grow">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-on-surface">Credit / Debit Card</span>
+                <span class="material-symbols-outlined text-primary">credit_card</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-0.5">Demo checkout — instant simulated card authorization.</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-4 border border-outline-variant rounded-xl cursor-pointer hover:border-primary transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <input type="radio" name="payment_method" value="UPI" class="mt-1 accent-emerald-700" />
+            <div class="flex-grow">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-on-surface">UPI / Instant Pay</span>
+                <span class="material-symbols-outlined text-primary">qr_code_2</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-0.5">Simulated instant UPI payment confirmation.</p>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-4 border border-outline-variant rounded-xl cursor-pointer hover:border-primary transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+            <input type="radio" name="payment_method" value="Cash on Delivery" class="mt-1 accent-emerald-700" />
+            <div class="flex-grow">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-on-surface">Cash on Delivery</span>
+                <span class="material-symbols-outlined text-primary">payments</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-0.5">Pay when your order arrives at your doorstep.</p>
+            </div>
+          </label>
+        </div>
+
+        <p class="text-xs text-on-surface-variant mt-4 flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px] text-primary">lock</span>
+          No real payment is charged in this demo environment.
+        </p>
+      </section>
+    </div>
+
+    <!-- Right Column: Order Items & Totals -->
+    <aside class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md flex flex-col gap-stack-sm sticky top-28 shadow-sm">
+      <h2 class="font-headline-md text-headline-md text-on-surface border-b border-outline-variant pb-stack-sm font-bold">
+        Review Items
+      </h2>
+
+      <div class="flex flex-col divide-y divide-outline-variant/60 max-h-72 overflow-y-auto pr-1">
+        {% for item in cart_items %}
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-on-surface truncate">{{ item.product.product_name }}</p>
+            <p class="text-xs text-on-surface-variant">Qty: {{ item.quantity }} × ${{ item.product.price|floatformat:2 }}</p>
+          </div>
+          <span class="font-bold text-sm text-on-surface">${{ item.sub_total|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col gap-2.5 py-stack-sm border-y border-outline-variant">
+        <div class="flex justify-between font-body-md text-body-md text-on-surface">
+          <span>Subtotal</span>
+          <span class="font-semibold">${{ total|floatformat:2 }}</span>
+        </div>
+        <div class="flex justify-between font-body-md text-body-md text-on-surface-variant">
+          <span>Shipping</span>
+          <span>${{ shipping|floatformat:2 }}</span>
+        </div>
+        <div class="flex justify-between font-body-md text-body-md text-on-surface-variant">
+          <span>Tax (9%)</span>
+          <span>${{ tax|floatformat:2 }}</span>
+        </div>
+      </div>
+
+      <div class="flex justify-between font-headline-sm text-headline-sm text-on-surface py-1 font-bold">
+        <span>Total Due</span>
+        <span class="text-primary">${{ grand_total|floatformat:2 }}</span>
+      </div>
+
+      <button type="submit" class="w-full bg-primary text-white font-label-md text-label-md py-4 rounded-xl hover:bg-surface-tint transition-all mt-2 flex justify-center items-center gap-2 font-semibold shadow-sm active:scale-98">
+        <span class="material-symbols-outlined">check_circle</span>
+        Place Order • ${{ grand_total|floatformat:2 }}
+      </button>
+    </aside>
+  </form>
+</main>
+{% endblock %}

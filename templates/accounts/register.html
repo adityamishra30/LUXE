@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account | LUXE Luxury Retail{% endblock %}
+
+{% block content %}
+<style>
+  .auth-wrapper {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    background-color: #f7f9fb;
+  }
+
+  .auth-card-lg {
+    width: 100%;
+    max-width: 520px;
+    background-color: #ffffff;
+    border: 1px solid rgba(187, 202, 191, 0.3);
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 2.5rem 2rem;
+  }
+
+  .auth-brand-logo {
+    font-size: 1.875rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #006c49;
+    text-align: center;
+    margin: 0;
+  }
+
+  .auth-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #191c1e;
+    text-align: center;
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  .auth-subtitle {
+    font-size: 0.875rem;
+    color: #565e74;
+    text-align: center;
+    margin-top: 0.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .grid-2col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .grid-2col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .auth-form-group {
+    margin-bottom: 1rem;
+  }
+
+  .auth-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #3c4a42;
+    margin-bottom: 0.375rem;
+  }
+
+  .input-icon-wrapper {
+    position: relative;
+    border-radius: 0.5rem;
+  }
+
+  .input-icon {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    padding-left: 0.875rem;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    color: #6c7a71;
+  }
+
+  .auth-input, .form-control {
+    display: block;
+    width: 100%;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+    padding-left: 2.5rem;
+    padding-right: 1rem;
+    font-size: 0.875rem;
+    color: #191c1e;
+    background-color: #f2f4f6;
+    border: 1px solid rgba(187, 202, 191, 0.5);
+    border-radius: 0.5rem;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .auth-input:focus, .form-control:focus {
+    border-color: #006c49;
+    box-shadow: 0 0 0 3px rgba(0, 108, 73, 0.15);
+    background-color: #ffffff;
+  }
+
+  .password-input {
+    padding-right: 2.5rem;
+  }
+
+  .toggle-btn {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    padding-right: 0.75rem;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    color: #6c7a71;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .toggle-btn:hover {
+    color: #191c1e;
+  }
+
+  .btn-submit {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #006c49;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 108, 73, 0.2);
+    transition: all 0.2s ease;
+    margin-top: 0.5rem;
+  }
+
+  .btn-submit:hover {
+    background-color: #005236;
+    box-shadow: 0 6px 16px rgba(0, 108, 73, 0.3);
+  }
+
+  .btn-submit:active {
+    transform: scale(0.99);
+  }
+
+  .checkbox-container {
+    display: flex;
+    align-items: flex-start;
+    padding-top: 0.25rem;
+  }
+
+  .custom-checkbox {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.125rem;
+    accent-color: #006c49;
+    cursor: pointer;
+  }
+
+  .checkbox-label-text {
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    color: #565e74;
+    line-height: 1.4;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .divider-container {
+    position: relative;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .divider-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 1px solid rgba(187, 202, 191, 0.4);
+    z-index: 1;
+  }
+
+  .divider-text {
+    position: relative;
+    z-index: 2;
+    background-color: #ffffff;
+    padding: 0 0.75rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #565e74;
+  }
+
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #191c1e;
+    background-color: #f2f4f6;
+    border: 1px solid rgba(187, 202, 191, 0.4);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .social-btn:hover {
+    background-color: #e6e8ea;
+    color: #000000;
+  }
+
+  .auth-footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #565e74;
+    margin-top: 1.25rem;
+    margin-bottom: 0;
+  }
+
+  .auth-link {
+    font-weight: 600;
+    color: #006c49;
+    text-decoration: underline;
+    text-decoration-color: rgba(0, 108, 73, 0.3);
+    text-underline-offset: 2px;
+    transition: color 0.2s ease;
+  }
+
+  .auth-link:hover {
+    color: #00422b;
+  }
+
+  .alert-box {
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .alert-error {
+    background-color: #ffdad6;
+    color: #93000a;
+    border: 1px solid rgba(186, 26, 26, 0.2);
+  }
+
+  .alert-success {
+    background-color: rgba(111, 251, 190, 0.3);
+    color: #005236;
+    border: 1px solid rgba(0, 108, 73, 0.2);
+  }
+
+  .error-text {
+    font-size: 0.75rem;
+    color: #ba1a1a;
+    margin-top: 0.25rem;
+  }
+</style>
+
+<div class="auth-wrapper">
+  <div class="auth-card-lg">
+    
+    <!-- Header / Brand -->
+    <div>
+      <h1 class="auth-brand-logo">LUXE</h1>
+      <h2 class="auth-title">Create an Account</h2>
+      <p class="auth-subtitle">Join LUXE to experience curated luxury and exclusive perks</p>
+    </div>
+
+    <!-- Django Messages Alert -->
+    {% if messages %}
+    <div>
+      {% for message in messages %}
+      <div class="alert-box {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}" role="alert">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="material-symbols-outlined" style="font-size: 1.125rem;">
+            {% if message.tags == 'error' %}error{% else %}check_circle{% endif %}
+          </span>
+          <span>{{ message }}</span>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size: 1.125rem;">close</span>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Register Form -->
+    <form action="{% url 'register' %}" method="POST" id="registerForm">
+      {% csrf_token %}
+
+      <!-- Name Fields (Grid) -->
+      <div class="grid-2col">
+        <!-- First Name -->
+        <div class="auth-form-group">
+          <label for="{{ form.first_name.id_for_label }}" class="auth-label">
+            First Name
+          </label>
+          <div class="input-icon-wrapper">
+            <div class="input-icon">
+              <span class="material-symbols-outlined" style="font-size: 1.125rem;">person</span>
+            </div>
+            {{ form.first_name }}
+          </div>
+          {% if form.first_name.errors %}
+            <p class="error-text">{{ form.first_name.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Last Name -->
+        <div class="auth-form-group">
+          <label for="{{ form.last_name.id_for_label }}" class="auth-label">
+            Last Name
+          </label>
+          <div class="input-icon-wrapper">
+            <div class="input-icon">
+              <span class="material-symbols-outlined" style="font-size: 1.125rem;">person</span>
+            </div>
+            {{ form.last_name }}
+          </div>
+          {% if form.last_name.errors %}
+            <p class="error-text">{{ form.last_name.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Email Address -->
+      <div class="auth-form-group">
+        <label for="{{ form.email.id_for_label }}" class="auth-label">
+          Email Address
+        </label>
+        <div class="input-icon-wrapper">
+          <div class="input-icon">
+            <span class="material-symbols-outlined" style="font-size: 1.125rem;">mail</span>
+          </div>
+          {{ form.email }}
+        </div>
+        {% if form.email.errors %}
+          <p class="error-text">{{ form.email.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Phone Number -->
+      <div class="auth-form-group">
+        <label for="{{ form.phone.id_for_label }}" class="auth-label">
+          Phone Number
+        </label>
+        <div class="input-icon-wrapper">
+          <div class="input-icon">
+            <span class="material-symbols-outlined" style="font-size: 1.125rem;">call</span>
+          </div>
+          {{ form.phone }}
+        </div>
+        {% if form.phone.errors %}
+          <p class="error-text">{{ form.phone.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Password Fields (Grid) -->
+      <div class="grid-2col">
+        <!-- Password -->
+        <div class="auth-form-group">
+          <label for="{{ form.password.id_for_label }}" class="auth-label">
+            Password
+          </label>
+          <div class="input-icon-wrapper">
+            <div class="input-icon">
+              <span class="material-symbols-outlined" style="font-size: 1.125rem;">lock</span>
+            </div>
+            {{ form.password }}
+            <button
+              type="button"
+              id="togglePassword"
+              class="toggle-btn"
+              aria-label="Toggle password visibility"
+            >
+              <span class="material-symbols-outlined" style="font-size: 1.125rem;" id="eyeIcon">visibility</span>
+            </button>
+          </div>
+          {% if form.password.errors %}
+            <p class="error-text">{{ form.password.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="auth-form-group">
+          <label for="{{ form.confirm_password.id_for_label }}" class="auth-label">
+            Confirm Password
+          </label>
+          <div class="input-icon-wrapper">
+            <div class="input-icon">
+              <span class="material-symbols-outlined" style="font-size: 1.125rem;">lock_reset</span>
+            </div>
+            {{ form.confirm_password }}
+            <button
+              type="button"
+              id="toggleConfirmPassword"
+              class="toggle-btn"
+              aria-label="Toggle confirm password visibility"
+            >
+              <span class="material-symbols-outlined" style="font-size: 1.125rem;" id="confirmEyeIcon">visibility</span>
+            </button>
+          </div>
+          {% if form.confirm_password.errors %}
+            <p class="error-text">{{ form.confirm_password.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Password Error message container -->
+      <div id="passwordMismatch" class="error-text" style="display: none; align-items: center; gap: 0.25rem;">
+        <span class="material-symbols-outlined" style="font-size: 0.875rem;">warning</span>
+        <span>Passwords do not match</span>
+      </div>
+
+      <!-- Terms & Conditions Checkbox -->
+      <div class="checkbox-container">
+        <input
+          id="terms"
+          name="terms"
+          type="checkbox"
+          required
+          class="custom-checkbox"
+        />
+        <label for="terms" class="checkbox-label-text">
+          I agree to the <a href="#" class="auth-link">Terms of Service</a> and <a href="#" class="auth-link">Privacy Policy</a>
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <div>
+        <button type="submit" class="btn-submit">
+          <span>Create Account</span>
+          <span class="material-symbols-outlined" style="font-size: 1.125rem;">arrow_forward</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Divider -->
+    <div class="divider-container">
+      <div class="divider-line"></div>
+      <span class="divider-text">Or sign up with</span>
+    </div>
+
+    <!-- Social Sign Up Buttons -->
+    <div class="social-grid">
+      <a href="#" class="social-btn">
+        <svg style="width: 1rem; height: 1rem;" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+        </svg>
+        <span>Google</span>
+      </a>
+
+      <a href="#" class="social-btn">
+        <svg style="width: 1rem; height: 1rem; fill: currentColor;" viewBox="0 0 24 24">
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.32c.67-.82 1.13-1.97.99-3.12-1 .04-2.19.67-2.88 1.47-.61.71-1.15 1.88-.99 3.01 1.12.09 2.22-.54 2.88-1.36z"/>
+        </svg>
+        <span>Apple</span>
+      </a>
+    </div>
+
+    <!-- Sign In Link -->
+    <p class="auth-footer">
+      Already have an account?
+      <a href="{% url 'login' %}" class="auth-link">
+        Sign in
+      </a>
+    </p>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Toggle Password Visibility
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    if (togglePassword && passwordInput && eyeIcon) {
+      togglePassword.addEventListener("click", function () {
+        const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+        passwordInput.setAttribute("type", type);
+        eyeIcon.textContent = type === "password" ? "visibility" : "visibility_off";
+      });
+    }
+
+    // Toggle Confirm Password Visibility
+    const toggleConfirmPassword = document.getElementById("toggleConfirmPassword");
+    const confirmPasswordInput = document.getElementById("confirm_password");
+    const confirmEyeIcon = document.getElementById("confirmEyeIcon");
+
+    if (toggleConfirmPassword && confirmPasswordInput && confirmEyeIcon) {
+      toggleConfirmPassword.addEventListener("click", function () {
+        const type = confirmPasswordInput.getAttribute("type") === "password" ? "text" : "password";
+        confirmPasswordInput.setAttribute("type", type);
+        confirmEyeIcon.textContent = type === "password" ? "visibility" : "visibility_off";
+      });
+    }
+
+    // Client-side Password Match Check
+    const form = document.getElementById("registerForm");
+    const passwordMismatchMsg = document.getElementById("passwordMismatch");
+
+    if (form && passwordInput && confirmPasswordInput && passwordMismatchMsg) {
+      function checkPasswords() {
+        if (confirmPasswordInput.value && passwordInput.value !== confirmPasswordInput.value) {
+          passwordMismatchMsg.style.display = "flex";
+        } else {
+          passwordMismatchMsg.style.display = "none";
+        }
+      }
+      passwordInput.addEventListener("input", checkPasswords);
+      confirmPasswordInput.addEventListener("input", checkPasswords);
+
+      form.addEventListener("submit", function (e) {
+        if (passwordInput.value !== confirmPasswordInput.value) {
+          e.preventDefault();
+          passwordMismatchMsg.style.display = "flex";
+          confirmPasswordInput.focus();
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

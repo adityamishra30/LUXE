@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | LUXE{% endblock %}
+
+{% block content %}
+<main class="flex-grow flex flex-col w-full px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto py-stack-lg gap-gutter">
+  <!-- Header -->
+  <header class="mb-stack-sm border-b border-outline-variant pb-stack-sm flex justify-between items-end">
+    <div>
+      <nav aria-label="Breadcrumb" class="flex text-on-surface-variant font-label-sm text-label-sm mb-3">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2">
+          <li class="inline-flex items-center">
+            <a class="hover:text-primary transition-colors flex items-center" href="{% url 'home' %}">
+              <span class="material-symbols-outlined text-[18px] mr-1">home</span>
+              Home
+            </a>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+              <a class="hover:text-primary transition-colors" href="{% url 'cart' %}">Cart</a>
+            </div>
+          </li>
+          <li aria-current="page">
+            <div class="flex items-center">
+              <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+              <span class="text-on-surface font-semibold">Checkout</span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+      <h1 class="font-headline-md text-headline-md text-on-surface md:font-display-lg md:text-display-lg tracking-tight">
+        Checkout
+      </h1>
+    </div>
+    <a href="{% url 'cart' %}" class="hidden sm:inline-flex items-center gap-1 font-label-sm text-primary hover:underline font-semibold pb-1">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Back to Cart
+    </a>
+  </header>
+
+  {% if messages %}
+  <div class="flex flex-col gap-2">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-xl border text-sm font-medium flex items-center gap-2 {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+      <span class="material-symbols-outlined text-[18px]">{% if message.tags == 'error' %}error{% else %}info{% endif %}</span>
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Checkout Grid -->
+  <form method="POST" action="{% url 'place_order' %}" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+    {% csrf_token %}
+
+    <!-- Billing & Shipping Address Form -->
+    <section class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-sm">
+      <h2 class="font-headline-md text-headline-md text-on-surface border-b border-outline-variant pb-stack-sm mb-stack-md font-bold flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">local_shipping</span>
+        Shipping Details
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="first_name" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">First Name *</label>
+          <input id="first_name" name="first_name" type="text" required value="{{ form.first_name.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="last_name" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Last Name *</label>
+          <input id="last_name" name="last_name" type="text" required value="{{ form.last_name.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="email" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Email Address *</label>
+          <input id="email" name="email" type="email" required value="{{ form.email.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="phone" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Phone Number *</label>
+          <input id="phone" name="phone" type="tel" required value="{{ form.phone.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <label for="address_line_1" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Address Line 1 *</label>
+          <input id="address_line_1" name="address_line_1" type="text" required value="{{ form.address_line_1.value|default:'' }}"
+                 placeholder="Street address, apartment, suite"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <label for="address_line_2" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Address Line 2</label>
+          <input id="address_line_2" name="address_line_2" type="text" value="{{ form.address_line_2.value|default:'' }}"
+                 placeholder="Landmark, floor, unit (optional)"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="city" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">City *</label>
+          <input id="city" name="city" type="text" required value="{{ form.city.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="state" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">State / Province *</label>
+          <input id="state" name="state" type="text" required value="{{ form.state.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="country" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Country *</label>
+          <input id="country" name="country" type="text" required value="{{ form.country.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="postal_code" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Postal / ZIP Code</label>
+          <input id="postal_code" name="postal_code" type="text" value="{{ form.postal_code.value|default:'' }}"
+                 class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        </div>
+
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <label for="order_note" class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">Order Note</label>
+          <textarea id="order_note" name="order_note" rows="2" placeholder="Delivery instructions or gift note (optional)"
+                    class="bg-surface border border-outline-variant rounded-lg px-3.5 py-2.5 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">{{ form.order_note.value|default:'' }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Order Summary Sidebar -->
+    <aside class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md flex flex-col gap-stack-sm sticky top-28 shadow-sm">
+      <h2 class="font-headline-md text-headline-md text-on-surface border-b border-outline-variant pb-stack-sm font-bold">
+        Order Summary ({{ quantity }} Item{{ quantity|pluralize }})
+      </h2>
+
+      <div class="flex flex-col divide-y divide-outline-variant/60 max-h-80 overflow-y-auto pr-1">
+        {% for item in cart_items %}
+        <div class="py-3 flex items-center gap-3">
+          <div class="w-16 h-16 rounded-lg overflow-hidden bg-surface-container flex-shrink-0 border border-outline-variant/40">
+            {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.product_name }}" class="w-full h-full object-cover" />
+            {% else %}
+            <div class="w-full h-full flex items-center justify-center text-on-surface-variant">
+              <span class="material-symbols-outlined">inventory_2</span>
+            </div>
+            {% endif %}
+          </div>
+          <div class="flex-grow min-w-0">
+            <a href="{{ item.product.get_url }}" class="font-semibold text-sm text-on-surface hover:text-primary truncate block">
+              {{ item.product.product_name }}
+            </a>
+            <p class="text-xs text-on-surface-variant">Qty: {{ item.quantity }} × ${{ item.product.price|floatformat:2 }}</p>
+          </div>
+          <div class="font-bold text-sm text-on-surface">${{ item.sub_total|floatformat:2 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col gap-2.5 py-stack-sm border-y border-outline-variant">
+        <div class="flex justify-between font-body-md text-body-md text-on-surface">
+          <span>Subtotal</span>
+          <span class="font-semibold">${{ total|floatformat:2 }}</span>
+        </div>
+        <div class="flex justify-between font-body-md text-body-md text-on-surface-variant">
+          <span>Shipping</span>
+          <span>${{ shipping|floatformat:2 }}</span>
+        </div>
+        <div class="flex justify-between font-body-md text-body-md text-on-surface-variant">
+          <span>Tax (9%)</span>
+          <span>${{ tax|floatformat:2 }}</span>
+        </div>
+      </div>
+
+      <div class="flex justify-between font-headline-sm text-headline-sm text-on-surface py-1 font-bold">
+        <span>Grand Total</span>
+        <span class="text-primary">${{ grand_total|floatformat:2 }}</span>
+      </div>
+
+      <button type="submit" class="w-full bg-primary text-white font-label-md text-label-md py-4 rounded-xl hover:bg-surface-tint transition-all mt-2 flex justify-center items-center gap-2 font-semibold shadow-sm active:scale-98">
+        Continue to Payment
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+
+      <a href="{% url 'store' %}" class="w-full text-center text-sm text-on-surface-variant hover:text-primary py-2 font-medium">
+        Continue Shopping
+      </a>
+    </aside>
+  </form>
+</main>
+{% endblock %}

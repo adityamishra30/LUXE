@@ -1,0 +1,1397 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if user.is_authenticated %}@{{ user.username }}{% else %}Profile{% endif %} | LUXE Luxury Retail{% endblock %}
+
+{% block content %}
+<style>
+  .profile-page-wrapper {
+    min-height: 85vh;
+    padding: 2rem 1rem 4rem 1rem;
+    background-color: #f7f9fb;
+  }
+
+  .profile-container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* Django Alert Banners */
+  .alert-container {
+    margin-bottom: 1.5rem;
+  }
+
+  .alert-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-radius: 0.875rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  .alert-banner-success {
+    background-color: #e6f4ea;
+    color: #137333;
+    border: 1px solid #ceead6;
+  }
+
+  .alert-banner-error {
+    background-color: #fce8e6;
+    color: #c5221f;
+    border: 1px solid #fad2cf;
+  }
+
+  .alert-banner-info {
+    background-color: #e8f0fe;
+    color: #1a73e8;
+    border: 1px solid #d2e3fc;
+  }
+
+  /* Cover Banner & Hero Header */
+  .profile-hero-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(187, 202, 191, 0.35);
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .profile-cover-banner {
+    height: 150px;
+    background: linear-gradient(135deg, #003322 0%, #006c49 50%, #0b1c30 100%);
+    position: relative;
+  }
+
+  .profile-cover-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.2) 0%, transparent 60%);
+  }
+
+  .profile-hero-content {
+    padding: 0 2rem 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: -3.75rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  @media (min-width: 768px) {
+    .profile-hero-content {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .avatar-meta-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .avatar-meta-group {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+  }
+
+  .avatar-container {
+    position: relative;
+    width: 7rem;
+    height: 7rem;
+    flex-shrink: 0;
+  }
+
+  .profile-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #006c49 0%, #10b981 100%);
+    color: #ffffff;
+    font-size: 2.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0, 108, 73, 0.25);
+    border: 4px solid #ffffff;
+    letter-spacing: 1px;
+  }
+
+  .avatar-edit-overlay {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 2rem;
+    height: 2rem;
+    background-color: #006c49;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .avatar-edit-overlay:hover {
+    transform: scale(1.1);
+    background-color: #005236;
+  }
+
+  .user-header-details {
+    padding-bottom: 0.25rem;
+  }
+
+  .user-name-title {
+    font-size: 1.625rem;
+    font-weight: 700;
+    color: #191c1e;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+  }
+
+  .username-badge {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #006c49;
+    background-color: rgba(0, 108, 73, 0.08);
+    padding: 0.2rem 0.625rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(0, 108, 73, 0.15);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .vip-tier-badge {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: #006c49;
+    color: #ffffff;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .user-email-text {
+    font-size: 0.875rem;
+    color: #565e74;
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+  }
+
+  .user-date-text {
+    font-size: 0.75rem;
+    color: #6c7a71;
+    margin-top: 0.375rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .header-actions-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .btn-custom-secondary {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #191c1e;
+    background-color: #f2f4f6;
+    border: 1px solid rgba(187, 202, 191, 0.6);
+    border-radius: 0.75rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .btn-custom-secondary:hover {
+    background-color: #e6e8ea;
+    color: #000000;
+  }
+
+  .btn-custom-danger {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ba1a1a;
+    background-color: #fff0f0;
+    border: 1px solid rgba(186, 26, 26, 0.2);
+    border-radius: 0.75rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .btn-custom-danger:hover {
+    background-color: #ba1a1a;
+    color: #ffffff;
+  }
+
+  .btn-custom-primary {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #006c49;
+    border: none;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 12px rgba(0, 108, 73, 0.2);
+    transition: all 0.2s ease;
+  }
+
+  .btn-custom-primary:hover {
+    background-color: #005236;
+    box-shadow: 0 6px 16px rgba(0, 108, 73, 0.3);
+  }
+
+  /* Stat Chips Header Row */
+  .header-stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 2rem;
+    background-color: #f8fafc;
+    border-top: 1px solid rgba(187, 202, 191, 0.3);
+  }
+
+  @media (min-width: 768px) {
+    .header-stats-row {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .header-stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .header-stat-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    border: 1px solid rgba(187, 202, 191, 0.4);
+    color: #006c49;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  }
+
+  .header-stat-number {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #191c1e;
+    line-height: 1.1;
+  }
+
+  .header-stat-label {
+    font-size: 0.75rem;
+    color: #565e74;
+  }
+
+  /* Profile Grid Layout */
+  .profile-layout-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .profile-layout-grid {
+      grid-template-columns: 280px 1fr;
+    }
+  }
+
+  /* Sidebar Navigation */
+  .sidebar-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(187, 202, 191, 0.35);
+    border-radius: 1.25rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    padding: 0.875rem;
+    position: sticky;
+    top: 6rem;
+  }
+
+  .sidebar-menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .tab-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #565e74;
+    border-radius: 0.75rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .tab-btn-content {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .tab-btn:hover {
+    color: #006c49;
+    background-color: rgba(16, 185, 129, 0.08);
+  }
+
+  .tab-btn.active {
+    color: #006c49;
+    background-color: rgba(16, 185, 129, 0.12);
+    font-weight: 600;
+  }
+
+  .tab-count-badge {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    background-color: #e6e8ea;
+    color: #191c1e;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+  }
+
+  .tab-btn.active .tab-count-badge {
+    background-color: #006c49;
+    color: #ffffff;
+  }
+
+  /* Content Cards & Panels */
+  .tab-panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(187, 202, 191, 0.35);
+    border-radius: 1.25rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .panel-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(187, 202, 191, 0.3);
+    margin-bottom: 1.5rem;
+  }
+
+  .panel-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #191c1e;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  /* Form Controls */
+  .profile-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .profile-form-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .form-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    position: relative;
+  }
+
+  .form-field-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #3c4a42;
+  }
+
+  .form-field-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #191c1e;
+    background-color: #f2f4f6;
+    border: 1px solid rgba(187, 202, 191, 0.5);
+    border-radius: 0.625rem;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .form-field-input:focus {
+    border-color: #006c49;
+    box-shadow: 0 0 0 3px rgba(0, 108, 73, 0.15);
+    background-color: #ffffff;
+  }
+
+  .password-toggle-btn {
+    position: absolute;
+    right: 0.75rem;
+    top: 2rem;
+    background: none;
+    border: none;
+    color: #565e74;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+  }
+
+  .password-toggle-btn:hover {
+    color: #006c49;
+  }
+
+  /* Order Timeline & Cards */
+  .order-card-item {
+    border: 1px solid rgba(187, 202, 191, 0.4);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: all 0.2s ease;
+    background-color: #ffffff;
+  }
+
+  .order-card-item:hover {
+    border-color: #006c49;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+
+  .order-card-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(187, 202, 191, 0.3);
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .order-card-top {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .order-number {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #191c1e;
+  }
+
+  .order-timestamp {
+    font-size: 0.75rem;
+    color: #565e74;
+  }
+
+  .badge-pill {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: fit-content;
+  }
+
+  .badge-delivered-pill {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #006c49;
+  }
+
+  .badge-transit-pill {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #b45309;
+  }
+
+  /* Order Timeline Progress Stepper */
+  .order-stepper-wrapper {
+    margin: 1.25rem 0;
+    padding: 1rem;
+    background-color: #f8fafc;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(187, 202, 191, 0.3);
+  }
+
+  .stepper-track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    z-index: 2;
+    background-color: #f8fafc;
+    padding: 0 0.5rem;
+  }
+
+  .stepper-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background-color: #e6e8ea;
+    color: #6c7a71;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stepper-step.completed .stepper-dot {
+    background-color: #006c49;
+    color: #ffffff;
+  }
+
+  .stepper-step.active .stepper-dot {
+    background-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  }
+
+  .stepper-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #565e74;
+  }
+
+  .order-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .order-card-body {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .order-items-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .order-item-thumb {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 0.625rem;
+    background-color: #f2f4f6;
+    border: 1px solid rgba(187, 202, 191, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #006c49;
+    font-size: 1.5rem;
+  }
+
+  .order-price-summary {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #191c1e;
+  }
+
+  /* Address Card */
+  .address-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .address-cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .address-box {
+    border: 1px solid rgba(187, 202, 191, 0.4);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    position: relative;
+    background-color: #ffffff;
+    transition: all 0.2s ease;
+  }
+
+  .address-box.is-default {
+    border-color: #006c49;
+    background-color: rgba(16, 185, 129, 0.03);
+  }
+
+  .address-tag {
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: #006c49;
+    color: #ffffff;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.375rem;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .address-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #191c1e;
+    margin-bottom: 0.5rem;
+  }
+
+  .address-text {
+    font-size: 0.875rem;
+    color: #565e74;
+    line-height: 1.5;
+  }
+
+  /* Luxury Payment Card Visual */
+  .payment-card-visual {
+    background: linear-gradient(135deg, #131b2e 0%, #191c1e 100%);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    position: relative;
+    max-width: 380px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .card-chip {
+    width: 2.5rem;
+    height: 1.75rem;
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    border-radius: 0.375rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-number-display {
+    font-family: monospace;
+    font-size: 1.25rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-holder-group {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  /* Modal Dialog */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+  }
+
+  .modal-backdrop.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-box {
+    background-color: #ffffff;
+    border-radius: 1.25rem;
+    max-width: 500px;
+    width: 90%;
+    padding: 2rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    transform: translateY(20px);
+    transition: transform 0.2s ease;
+  }
+
+  .modal-backdrop.active .modal-box {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #191c1e;
+    margin: 0;
+  }
+</style>
+
+<div class="profile-page-wrapper">
+  <div class="profile-container">
+
+    <!-- Django Messages Alerts -->
+    {% if messages %}
+    <div class="alert-container">
+      {% for message in messages %}
+      <div class="alert-banner alert-banner-{{ message.tags|default:'info' }}">
+        <div style="display: flex; align-items: center; gap: 0.625rem;">
+          <span class="material-symbols-outlined">
+            {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}
+          </span>
+          <span>{{ message }}</span>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; color: inherit;">
+          <span class="material-symbols-outlined" style="font-size: 1.125rem;">close</span>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Profile Hero Card Header -->
+    <div class="profile-hero-card">
+      <div class="profile-cover-banner">
+        <div class="profile-cover-overlay"></div>
+      </div>
+
+      <div class="profile-hero-content">
+        <div class="avatar-meta-group">
+          <div class="avatar-container">
+            <div class="profile-avatar">
+              {% if user.first_name and user.last_name %}
+                {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+              {% elif user.username %}
+                {{ user.username|slice:":2"|upper }}
+              {% else %}
+                LX
+              {% endif %}
+            </div>
+            <button type="button" class="avatar-edit-overlay" title="Update Profile Picture" onclick="alert('Avatar picture upload feature coming soon!')">
+              <span class="material-symbols-outlined" style="font-size: 1rem;">photo_camera</span>
+            </button>
+          </div>
+
+          <div class="user-header-details">
+            <h1 class="user-name-title">
+              {% if user.first_name %}
+                {{ user.first_name }} {{ user.last_name }}
+              {% else %}
+                @{{ user.username }}
+              {% endif %}
+              
+              <span class="username-badge">
+                <span class="material-symbols-outlined" style="font-size: 0.875rem;">alternate_email</span>
+                {{ user.username }}
+              </span>
+
+              <span class="vip-tier-badge">
+                <span class="material-symbols-outlined" style="font-size: 0.875rem;">diamond</span>
+                Emerald VIP
+              </span>
+            </h1>
+            <p class="user-email-text">{{ user.email }}</p>
+            <div class="user-date-text">
+              <span class="material-symbols-outlined" style="font-size: 1rem;">calendar_month</span>
+              <span>Member since {{ user.date_joined|date:"F Y"|default:"2026" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions-bar">
+          <a href="{% url 'logout' %}" class="btn-custom-danger">
+            <span class="material-symbols-outlined" style="font-size: 1.125rem;">logout</span>
+            <span>Sign Out</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Stats Row inside Header Card -->
+      <div class="header-stats-row">
+        <div class="header-stat-item">
+          <div class="header-stat-icon">
+            <span class="material-symbols-outlined">shopping_bag</span>
+          </div>
+          <div>
+            <div class="header-stat-number">{{ orders_count }}</div>
+            <div class="header-stat-label">Total Orders</div>
+          </div>
+        </div>
+
+        <div class="header-stat-item">
+          <div class="header-stat-icon">
+            <span class="material-symbols-outlined">local_shipping</span>
+          </div>
+          <div>
+            <div class="header-stat-number">{{ in_transit_count }}</div>
+            <div class="header-stat-label">In Transit</div>
+          </div>
+        </div>
+
+        <div class="header-stat-item">
+          <div class="header-stat-icon">
+            <span class="material-symbols-outlined">favorite</span>
+          </div>
+          <div>
+            <div class="header-stat-number">5</div>
+            <div class="header-stat-label">Saved Wishlist</div>
+          </div>
+        </div>
+
+        <div class="header-stat-item">
+          <div class="header-stat-icon">
+            <span class="material-symbols-outlined">stars</span>
+          </div>
+          <div>
+            <div class="header-stat-number">450</div>
+            <div class="header-stat-label">LUXE Reward Points</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Main Grid: Interactive Sidebar Navigation & Panels -->
+    <div class="profile-layout-grid">
+
+      <!-- Navigation Sidebar -->
+      <aside>
+        <div class="sidebar-card">
+          <ul class="sidebar-menu-list">
+            <li>
+              <button type="button" class="tab-btn active" onclick="switchTab('tab-personal', this)">
+                <div class="tab-btn-content">
+                  <span class="material-symbols-outlined">account_circle</span>
+                  <span>Personal Details</span>
+                </div>
+              </button>
+            </li>
+
+            <li>
+              <button type="button" class="tab-btn" onclick="switchTab('tab-orders', this)">
+                <div class="tab-btn-content">
+                  <span class="material-symbols-outlined">package_2</span>
+                  <span>Orders & History</span>
+                </div>
+                <span class="tab-count-badge">{{ orders_count }}</span>
+              </button>
+            </li>
+
+            <li>
+              <button type="button" class="tab-btn" onclick="switchTab('tab-address', this)">
+                <div class="tab-btn-content">
+                  <span class="material-symbols-outlined">location_on</span>
+                  <span>Saved Addresses</span>
+                </div>
+                <span class="tab-count-badge">2</span>
+              </button>
+            </li>
+
+            <li>
+              <button type="button" class="tab-btn" onclick="switchTab('tab-payment', this)">
+                <div class="tab-btn-content">
+                  <span class="material-symbols-outlined">credit_card</span>
+                  <span>Payment Methods</span>
+                </div>
+              </button>
+            </li>
+
+            <li>
+              <button type="button" class="tab-btn" onclick="switchTab('tab-security', this)">
+                <div class="tab-btn-content">
+                  <span class="material-symbols-outlined">shield_person</span>
+                  <span>Security & Password</span>
+                </div>
+              </button>
+            </li>
+
+            <li style="margin-top: 0.5rem; border-top: 1px solid rgba(187, 202, 191, 0.3); padding-top: 0.5rem;">
+              <a href="{% url 'logout' %}" class="tab-btn" style="color: #ba1a1a;">
+                <div class="tab-btn-content">
+                  <span class="material-symbols-outlined" style="color: #ba1a1a;">logout</span>
+                  <span>Log Out</span>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Content Panels -->
+      <main>
+
+        <!-- PANEL 1: Personal Details -->
+        <div id="tab-personal" class="tab-panel active">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2 class="panel-card-title">
+                <span class="material-symbols-outlined" style="color: #006c49;">person</span>
+                Personal Information
+              </h2>
+              <span style="font-size: 0.75rem; color: #565e74;">Logged in as <strong>@{{ user.username }}</strong></span>
+            </div>
+
+            <form method="POST" action="{% url 'profile' %}">
+              {% csrf_token %}
+              <input type="hidden" name="action_type" value="update_profile" />
+
+              <div class="profile-form-grid">
+                <div class="form-field-group">
+                  <label class="form-field-label">Username</label>
+                  <input type="text" name="username" value="{{ user.username }}" class="form-field-input" required />
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Email Address</label>
+                  <input type="email" value="{{ user.email }}" class="form-field-input" readonly style="opacity: 0.75; cursor: not-allowed;" title="Email address cannot be changed directly." />
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">First Name</label>
+                  <input type="text" name="first_name" value="{{ user.first_name }}" class="form-field-input" placeholder="Enter first name" />
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Last Name</label>
+                  <input type="text" name="last_name" value="{{ user.last_name }}" class="form-field-input" placeholder="Enter last name" />
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Phone Number</label>
+                  <input type="tel" name="phone" value="{{ user.phone }}" class="form-field-input" placeholder="+91 9876543210" />
+                </div>
+
+                <div class="form-field-group">
+                  <label class="form-field-label">Preferred Currency</label>
+                  <select class="form-field-input">
+                    <option value="INR" selected>INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-top: 1.75rem; text-align: right;">
+                <button type="submit" class="btn-custom-primary">
+                  <span class="material-symbols-outlined" style="font-size: 1.125rem;">save</span>
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- PANEL 2: Orders & History -->
+        <div id="tab-orders" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2 class="panel-card-title">
+                <span class="material-symbols-outlined" style="color: #006c49;">inventory_2</span>
+                Order History & Tracking
+              </h2>
+              <a href="{% url 'store' %}" class="btn-custom-secondary" style="padding: 0.4rem 0.875rem; font-size: 0.75rem;">
+                <span>Explore Store</span>
+              </a>
+            </div>
+
+            {% if orders %}
+              {% for order in orders %}
+              <div class="order-card-item">
+                <div class="order-card-top">
+                  <div>
+                    <div class="order-number">Order #{{ order.order_number }}</div>
+                    <div class="order-timestamp">Placed on {{ order.created_at|date:"F j, Y" }} • {{ order.items.count }} item{{ order.items.count|pluralize }}</div>
+                  </div>
+                  <span class="badge-pill {% if order.status == 'Completed' %}badge-delivered-pill{% else %}badge-transit-pill{% endif %}">
+                    <span class="material-symbols-outlined" style="font-size: 0.875rem;">
+                      {% if order.status == 'Completed' %}check_circle{% elif order.status == 'Cancelled' %}cancel{% else %}local_shipping{% endif %}
+                    </span>
+                    {{ order.status }}
+                  </span>
+                </div>
+
+                <div class="order-stepper-wrapper">
+                  <div class="stepper-track">
+                    <div class="stepper-step completed">
+                      <div class="stepper-dot">✓</div>
+                      <div class="stepper-label">Confirmed</div>
+                    </div>
+                    <div class="stepper-step {% if order.status in 'Accepted,Shipped,Completed' %}completed{% endif %}">
+                      <div class="stepper-dot">{% if order.status in 'Accepted,Shipped,Completed' %}✓{% else %}2{% endif %}</div>
+                      <div class="stepper-label">Accepted</div>
+                    </div>
+                    <div class="stepper-step {% if order.status == 'Completed' %}completed{% elif order.status == 'Shipped' %}active{% endif %}">
+                      <div class="stepper-dot">{% if order.status == 'Completed' %}✓{% else %}3{% endif %}</div>
+                      <div class="stepper-label">Shipped</div>
+                    </div>
+                    <div class="stepper-step {% if order.status == 'Completed' %}completed{% endif %}">
+                      <div class="stepper-dot">{% if order.status == 'Completed' %}✓{% else %}4{% endif %}</div>
+                      <div class="stepper-label">Delivered</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="order-card-body">
+                  <div class="order-items-preview">
+                    <div class="order-item-thumb">
+                      <span class="material-symbols-outlined">package_2</span>
+                    </div>
+                    <div>
+                      {% with first_item=order.items.first %}
+                      {% if first_item %}
+                      <div style="font-size: 0.875rem; font-weight: 600; color: #191c1e;">
+                        {{ first_item.product.product_name }}{% if order.items.count > 1 %} + {{ order.items.count|add:"-1" }} more{% endif %}
+                      </div>
+                      <div style="font-size: 0.75rem; color: #565e74;">
+                        {% if order.payment %}{{ order.payment.payment_method }} • {{ order.payment.status }}{% else %}Order Confirmed{% endif %}
+                      </div>
+                      {% endif %}
+                      {% endwith %}
+                    </div>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="order-price-summary">${{ order.order_total|floatformat:2 }}</div>
+                    <a href="{% url 'order_detail' order.order_number %}" class="btn-custom-primary" style="padding: 0.375rem 0.75rem; font-size: 0.75rem;">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div style="text-align: center; padding: 3rem 1rem; color: #565e74;">
+                <span class="material-symbols-outlined" style="font-size: 3rem; color: #006c49; opacity: 0.5;">shopping_bag</span>
+                <p style="font-size: 1rem; font-weight: 600; color: #191c1e; margin-top: 0.75rem;">No orders yet</p>
+                <p style="font-size: 0.875rem; margin-top: 0.25rem;">When you place an order, it will appear here with live status tracking.</p>
+                <a href="{% url 'store' %}" class="btn-custom-primary" style="margin-top: 1.25rem;">Start Shopping</a>
+              </div>
+            {% endif %}
+
+          </div>
+        </div>
+
+        <!-- PANEL 3: Saved Addresses -->
+        <div id="tab-address" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2 class="panel-card-title">
+                <span class="material-symbols-outlined" style="color: #006c49;">location_on</span>
+                Saved Shipping Addresses
+              </h2>
+              <button type="button" class="btn-custom-primary" style="padding: 0.4rem 0.875rem; font-size: 0.75rem;" onclick="openAddressModal()">
+                <span class="material-symbols-outlined" style="font-size: 1rem;">add</span>
+                <span>Add Address</span>
+              </button>
+            </div>
+
+            <div class="address-cards-grid">
+              <!-- Default Address -->
+              <div class="address-box is-default">
+                <span class="address-tag">Default</span>
+                <div class="address-title">Home Address</div>
+                <div class="address-text">
+                  <strong>{% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}@{{ user.username }}{% endif %}</strong><br/>
+                  123 Luxury Avenue, Suite 400<br/>
+                  Beverly Hills, CA 90210<br/>
+                  United States<br/>
+                  Phone: {{ user.phone|default:"+91 9876543210" }}
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                  <button type="button" class="btn-custom-secondary" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;" onclick="openAddressModal()">Edit</button>
+                </div>
+              </div>
+
+              <!-- Secondary Address -->
+              <div class="address-box">
+                <div class="address-title">Office Address</div>
+                <div class="address-text">
+                  <strong>{% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}@{{ user.username }}{% endif %}</strong><br/>
+                  742 Evergreen Terrace, Floor 12<br/>
+                  San Francisco, CA 94105<br/>
+                  United States<br/>
+                  Phone: {{ user.phone|default:"+91 9876543210" }}
+                </div>
+                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                  <button type="button" class="btn-custom-secondary" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;" onclick="openAddressModal()">Edit</button>
+                  <button type="button" class="btn-custom-secondary" style="padding: 0.25rem 0.625rem; font-size: 0.75rem;" onclick="alert('Set as default address!')">Set Default</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 4: Payment Methods -->
+        <div id="tab-payment" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2 class="panel-card-title">
+                <span class="material-symbols-outlined" style="color: #006c49;">credit_card</span>
+                Payment Methods & Cards
+              </h2>
+              <button type="button" class="btn-custom-secondary" style="padding: 0.4rem 0.875rem; font-size: 0.75rem;" onclick="alert('Add Card modal coming soon!')">
+                <span class="material-symbols-outlined" style="font-size: 1rem;">add</span>
+                <span>Add Card</span>
+              </button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <div class="payment-card-visual">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div class="card-chip"></div>
+                  <span class="material-symbols-outlined" style="font-size: 2rem; opacity: 0.8;">contactless</span>
+                </div>
+                <div class="card-number-display">•••• •••• •••• 4242</div>
+                <div class="card-holder-group">
+                  <div>
+                    <div style="font-size: 0.625rem; opacity: 0.6;">Card Holder</div>
+                    <div style="font-weight: 700;">
+                      {% if user.first_name %}
+                        {{ user.first_name|upper }} {{ user.last_name|upper }}
+                      {% else %}
+                        {{ user.username|upper }}
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.625rem; opacity: 0.6;">Expires</div>
+                    <div style="font-weight: 700;">12/28</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 5: Security & Password -->
+        <div id="tab-security" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2 class="panel-card-title">
+                <span class="material-symbols-outlined" style="color: #006c49;">shield_person</span>
+                Security & Password Settings
+              </h2>
+            </div>
+
+            <form method="POST" action="{% url 'profile' %}" style="max-width: 480px;">
+              {% csrf_token %}
+              <input type="hidden" name="action_type" value="change_password" />
+
+              <div class="form-field-group" style="margin-bottom: 1rem;">
+                <label class="form-field-label">Current Password</label>
+                <input type="password" id="curr-pass" name="current_password" placeholder="••••••••" class="form-field-input" required />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('curr-pass', this)">
+                  <span class="material-symbols-outlined" style="font-size: 1.25rem;">visibility</span>
+                </button>
+              </div>
+
+              <div class="form-field-group" style="margin-bottom: 1rem;">
+                <label class="form-field-label">New Password</label>
+                <input type="password" id="new-pass" name="new_password" placeholder="••••••••" class="form-field-input" required minlength="6" />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('new-pass', this)">
+                  <span class="material-symbols-outlined" style="font-size: 1.25rem;">visibility</span>
+                </button>
+              </div>
+
+              <div class="form-field-group" style="margin-bottom: 1.5rem;">
+                <label class="form-field-label">Confirm New Password</label>
+                <input type="password" id="conf-pass" name="confirm_password" placeholder="••••••••" class="form-field-input" required minlength="6" />
+                <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('conf-pass', this)">
+                  <span class="material-symbols-outlined" style="font-size: 1.25rem;">visibility</span>
+                </button>
+              </div>
+
+              <button type="submit" class="btn-custom-primary">
+                <span class="material-symbols-outlined" style="font-size: 1.125rem;">key</span>
+                <span>Update Password</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal: Add / Edit Address -->
+<div id="address-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title">Saved Address</h3>
+      <button type="button" onclick="closeAddressModal()" style="background: none; border: none; cursor: pointer; color: #565e74;">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form onsubmit="event.preventDefault(); alert('Address saved successfully!'); closeAddressModal();">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="form-field-group">
+          <label class="form-field-label">Address Title</label>
+          <input type="text" placeholder="e.g. Home, Office" class="form-field-input" required />
+        </div>
+        <div class="form-field-group">
+          <label class="form-field-label">Street Address</label>
+          <input type="text" placeholder="123 Luxury Way" class="form-field-input" required />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-field-group">
+            <label class="form-field-label">City</label>
+            <input type="text" placeholder="Beverly Hills" class="form-field-input" required />
+          </div>
+          <div class="form-field-group">
+            <label class="form-field-label">Zip Code</label>
+            <input type="text" placeholder="90210" class="form-field-input" required />
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 1.5rem; text-align: right; display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button type="button" class="btn-custom-secondary" onclick="closeAddressModal()">Cancel</button>
+        <button type="submit" class="btn-custom-primary">Save Address</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function switchTab(panelId, btnElement) {
+    const panels = document.querySelectorAll('.tab-panel');
+    panels.forEach(panel => panel.classList.remove('active'));
+
+    const btns = document.querySelectorAll('.tab-btn');
+    btns.forEach(btn => btn.classList.remove('active'));
+
+    const targetPanel = document.getElementById(panelId);
+    if (targetPanel) {
+      targetPanel.classList.add('active');
+    }
+
+    if (btnElement) {
+      btnElement.classList.add('active');
+    }
+
+    // Update URL hash
+    window.location.hash = panelId.replace('tab-', '');
+  }
+
+  function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = 'visibility_off';
+    } else {
+      input.type = 'password';
+      icon.textContent = 'visibility';
+    }
+  }
+
+  function openAddressModal() {
+    document.getElementById('address-modal').classList.add('active');
+  }
+
+  function closeAddressModal() {
+    document.getElementById('address-modal').classList.remove('active');
+  }
+
+  // Restore tab from URL hash on load
+  document.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash) {
+      const panelId = 'tab-' + hash;
+      const targetPanel = document.getElementById(panelId);
+      if (targetPanel) {
+        const targetBtn = document.querySelector(`.tab-btn[onclick*="${panelId}"]`);
+        switchTab(panelId, targetBtn);
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,50 +1,431 @@
 {% load static %}
 <!-- TopNavBar -->
-<header class="bg-surface-container-lowest dark:bg-inverse-surface fixed top-0 w-full z-50 border-b border-outline-variant dark:border-outline">
-  <div class="flex justify-between items-center h-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
-    <a class="font-display-lg text-display-lg font-bold text-primary dark:text-inverse-primary tracking-tighter cursor-pointer active:scale-95" href="{% url 'home' %}">LUXE</a>
+<header class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md fixed top-0 w-full z-50 border-b border-outline-variant/60 dark:border-outline/40 transition-colors duration-300">
+  <div class="relative z-50 flex justify-between items-center h-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto gap-4">
     
-    <nav class="hidden md:flex items-center gap-8">
-      <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 py-1" href="{% url 'store' %}">Store</a>
-      
-      <!-- Categories Dropdown -->
-      <div class="relative group">
-        <button type="button" class="flex items-center gap-1 text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 py-1">
-          <span>Categories</span>
-          <span class="material-symbols-outlined text-[18px] transition-transform duration-200 group-hover:rotate-180">expand_more</span>
-        </button>
-        <div class="absolute left-0 top-full pt-2 hidden group-hover:block z-50">
-          <div class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-outline rounded-xl shadow-xl py-2 min-w-[200px]">
-            <a href="{% url 'store' %}" class="block px-4 py-2 text-sm text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors font-semibold">
-              All Products
-            </a>
-            {% if links %}
-              <div class="border-t border-outline-variant/40 my-1"></div>
+    <!-- Left: Brand Logo & Navigation Links -->
+    <div class="flex items-center gap-6 lg:gap-8">
+      <!-- Logo -->
+      <a class="flex items-center gap-2.5 group cursor-pointer active:scale-95 transition-transform" href="{% url 'home' %}" aria-label="LUXE Home">
+        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm shadow-primary/25 group-hover:scale-105 transition-transform duration-200">
+          <span class="material-symbols-outlined text-[20px]">diamond</span>
+        </div>
+        <span class="font-display-lg text-2xl md:text-[26px] font-bold text-primary dark:text-inverse-primary tracking-tighter">
+          LUXE
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1.5 lg:gap-3" aria-label="Main Navigation">
+        <!-- Store Link -->
+        <a 
+          href="{% url 'store' %}" 
+          class="px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 {% if '/store/' in request.path and not 'category' in request.path and not 'search' in request.path %}text-primary bg-primary/10 font-semibold{% else %}text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low/80 dark:hover:bg-surface-variant/50{% endif %}"
+        >
+          Store
+        </a>
+
+        <!-- Categories Dropdown -->
+        <div class="relative group" id="categories-dropdown">
+          <button 
+            type="button" 
+            aria-haspopup="true" 
+            aria-expanded="false" 
+            class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low/80 dark:hover:bg-surface-variant/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+          >
+            <span>Categories</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant/70 group-hover:text-primary transition-transform duration-200 group-hover:-rotate-180 group-focus-within:-rotate-180">
+              expand_more
+            </span>
+          </button>
+          
+          <!-- Dropdown Menu -->
+          <div class="absolute left-0 top-full pt-2 opacity-0 invisible -translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 transition-all duration-200 ease-out z-50 w-64 pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto">
+            <div class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/50 rounded-2xl shadow-xl shadow-black/10 py-2.5 px-1.5 overflow-hidden">
+              <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant/60 border-b border-outline-variant/30 mb-1 flex items-center justify-between">
+                <span>Collections</span>
+                <span class="material-symbols-outlined text-[14px]">grid_view</span>
+              </div>
+              <a href="{% url 'store' %}" class="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-semibold text-on-surface hover:text-primary hover:bg-primary/10 transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] text-primary">apps</span>
+                  All Products
+                </span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant/40">chevron_right</span>
+              </a>
+              {% if links %}
+              <div class="border-t border-outline-variant/30 my-1"></div>
               {% for category in links %}
-              <a href="{{ category.get_url }}" class="block px-4 py-2 text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors">
-                {{ category.category_name }}
+              <a href="{{ category.get_url }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors group/item">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant/50 group-hover/item:text-primary transition-colors">category</span>
+                  {{ category.category_name }}
+                </span>
+                <span class="material-symbols-outlined text-[16px] text-on-surface-variant/30 group-hover/item:text-primary group-hover/item:translate-x-0.5 transition-all">chevron_right</span>
               </a>
               {% endfor %}
-            {% endif %}
+              {% endif %}
+            </div>
           </div>
         </div>
-      </div>
+      </nav>
+    </div>
 
-      <a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors font-body-md text-body-md cursor-pointer active:scale-95 py-1" href="{% url 'store' %}">Deals</a>
-    </nav>
+    <!-- Center: Desktop Search Form -->
+    <div class="hidden md:flex flex-1 max-w-md mx-2 lg:mx-4">
+      <form action="{% url 'search' %}" method="GET" class="relative w-full group" role="search">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/50 text-[18px] group-focus-within:text-primary transition-colors pointer-events-none">
+          search
+        </span>
+        <input 
+          type="search" 
+          name="keyword" 
+          id="desktop-search-input"
+          value="{{ request.GET.keyword|default:'' }}"
+          placeholder="Search products, brands, categories..." 
+          class="w-full bg-surface-container-low/70 hover:bg-surface-container-low focus:bg-surface-container-lowest dark:bg-surface-variant/40 dark:focus:bg-inverse-surface border border-outline-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-full pl-9 pr-10 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/50 transition-all outline-none"
+          autocomplete="off"
+          required
+        >
+        <button 
+          type="submit" 
+          class="absolute right-1.5 top-1/2 -translate-y-1/2 text-on-surface-variant/60 hover:text-primary hover:bg-surface-container p-1 rounded-full transition-colors flex items-center justify-center active:scale-95" 
+          aria-label="Submit search"
+        >
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
+      </form>
+    </div>
 
-    <div class="flex items-center gap-3 text-primary dark:text-inverse-primary">
-      <a href="{% url 'cart' %}" aria-label="shopping_cart" class="cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant p-2 rounded-full transition-all duration-200 block relative" title="View Cart">
-        <span class="material-symbols-outlined text-[24px]">shopping_cart</span>
+    <!-- Right: Actions (Cart, Account, Mobile Toggle) -->
+    <div class="flex items-center gap-1 sm:gap-2">
+      
+      <!-- Cart Button -->
+      <a 
+        href="{% url 'cart' %}" 
+        aria-label="Shopping Cart" 
+        class="relative flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 active:scale-95 transition-all duration-200 group" 
+        title="Shopping Cart"
+      >
+        <span class="material-symbols-outlined text-[22px] group-hover:scale-110 transition-transform">shopping_bag</span>
         {% if cart_count and cart_count > 0 %}
-        <span class="cart-badge absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-md animate-pulse">
+        <span class="cart-badge absolute -top-0.5 -right-0.5 bg-primary text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center shadow-sm border-2 border-surface-container-lowest dark:border-inverse-surface">
           {{ cart_count }}
         </span>
         {% endif %}
       </a>
-      <button type="button" aria-label="person" class="cursor-pointer active:scale-95 hover:bg-surface-container-low dark:hover:bg-surface-variant p-2 rounded-full transition-all duration-200" title="Account">
-        <span class="material-symbols-outlined text-[24px]">person</span>
+      
+      <!-- Account Dropdown -->
+      <div class="relative group/account">
+        <button 
+          type="button" 
+          aria-label="Account options" 
+          aria-haspopup="true" 
+          class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 active:scale-95 transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-primary/20" 
+          title="Account"
+        >
+          <span class="material-symbols-outlined text-[22px] group-hover:scale-110 transition-transform">person</span>
+        </button>
+        <!-- Account Dropdown Menu -->
+        <div class="absolute right-0 top-full pt-2 opacity-0 invisible -translate-y-1 group-hover/account:opacity-100 group-hover/account:visible group-hover/account:translate-y-0 group-focus-within/account:opacity-100 group-focus-within/account:visible group-focus-within/account:translate-y-0 transition-all duration-200 ease-out z-50 w-60 pointer-events-none group-hover/account:pointer-events-auto group-focus-within/account:pointer-events-auto">
+          <div class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/50 rounded-2xl shadow-xl shadow-black/10 p-2 overflow-hidden ring-1 ring-black/5">
+            <div class="px-3 py-2 border-b border-outline-variant/30 mb-1">
+              {% if user.is_authenticated %}
+                <p class="text-xs font-bold text-on-surface flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                  @{{ user.username }}
+                </p>
+                <p class="text-[11px] text-on-surface-variant truncate">{{ user.email }}</p>
+              {% else %}
+                <p class="text-xs font-semibold text-on-surface">Welcome to LUXE</p>
+                <p class="text-[11px] text-on-surface-variant">Curated luxury collection</p>
+              {% endif %}
+            </div>
+
+            {% if user.is_authenticated %}
+              <a href="{% url 'profile' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-on-surface hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors font-medium">
+                <span class="material-symbols-outlined text-[18px] text-primary">account_circle</span>
+                My Profile
+              </a>
+              <a href="{% url 'store' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-on-surface hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">storefront</span>
+                Catalog
+              </a>
+              <a href="{% url 'cart' %}" class="flex items-center justify-between px-3 py-2 rounded-xl text-sm text-on-surface hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+                  My Cart
+                </span>
+                {% if cart_count and cart_count > 0 %}
+                <span class="text-xs bg-primary/15 text-primary px-1.5 py-0.5 rounded-full font-semibold">{{ cart_count }}</span>
+                {% endif %}
+              </a>
+              <div class="border-t border-outline-variant/30 my-1"></div>
+              <a href="{% url 'logout' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors font-medium">
+                <span class="material-symbols-outlined text-[18px] text-red-600">logout</span>
+                Sign Out
+              </a>
+            {% else %}
+              <a href="{% url 'store' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-on-surface hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">storefront</span>
+                Catalog
+              </a>
+              <a href="{% url 'cart' %}" class="flex items-center justify-between px-3 py-2 rounded-xl text-sm text-on-surface hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+                  My Cart
+                </span>
+                {% if cart_count and cart_count > 0 %}
+                <span class="text-xs bg-primary/15 text-primary px-1.5 py-0.5 rounded-full font-semibold">{{ cart_count }}</span>
+                {% endif %}
+              </a>
+              <div class="border-t border-outline-variant/30 my-1"></div>
+              <a href="{% url 'login' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">login</span>
+                Sign In
+              </a>
+              <a href="{% url 'register' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">person_add</span>
+                Register
+              </a>
+            {% endif %}
+            <div class="border-t border-outline-variant/30 my-1"></div>
+            <a href="/admin/" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/60 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+              Admin Portal
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Toggle Button -->
+      <button 
+        type="button" 
+        id="mobile-menu-btn" 
+        aria-label="Toggle mobile menu" 
+        aria-expanded="false" 
+        class="md:hidden flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-variant/60 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+      >
+        <span class="material-symbols-outlined text-[24px] transition-transform duration-300" id="mobile-menu-icon">menu</span>
       </button>
     </div>
   </div>
+
+  <!-- Mobile Backdrop Overlay -->
+  <div id="mobile-backdrop" class="fixed inset-0 top-20 bg-black/40 backdrop-blur-sm z-40 hidden md:hidden transition-opacity duration-300 opacity-0" aria-hidden="true"></div>
+
+  <!-- Mobile Navigation Dropdown Drawer -->
+  <div 
+    id="mobile-menu" 
+    class="md:hidden hidden bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant/60 shadow-2xl absolute top-full left-0 w-full z-50 max-h-[calc(100vh-5rem)] overflow-y-auto"
+    aria-label="Mobile Navigation"
+  >
+    <div class="px-margin-mobile py-5 space-y-4 max-w-lg mx-auto">
+      
+      <!-- Mobile Search Bar -->
+      <form action="{% url 'search' %}" method="GET" class="relative w-full" role="search">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-[20px]">search</span>
+        <input 
+          type="search" 
+          name="keyword" 
+          id="mobile-search-input"
+          value="{{ request.GET.keyword|default:'' }}"
+          placeholder="Search products, categories..." 
+          class="w-full bg-surface-container-low dark:bg-surface-variant/50 border border-outline-variant/70 rounded-xl pl-10 pr-10 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all"
+          required
+        >
+        <button 
+          type="submit" 
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-primary p-1.5 rounded-lg hover:bg-primary/10 active:scale-90 transition-all flex items-center justify-center" 
+          aria-label="Submit search"
+        >
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </button>
+      </form>
+
+      <!-- Mobile Primary Nav Links -->
+      <div class="flex flex-col space-y-1">
+        <a 
+          href="{% url 'home' %}" 
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if request.path == '/' %}text-primary bg-primary/10 font-semibold{% else %}text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-variant/50{% endif %}"
+        >
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]">home</span>
+            Home
+          </span>
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant/30">chevron_right</span>
+        </a>
+
+        <a 
+          href="{% url 'store' %}" 
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if '/store/' in request.path and not 'category' in request.path and not 'search' in request.path %}text-primary bg-primary/10 font-semibold{% else %}text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-variant/50{% endif %}"
+        >
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]">storefront</span>
+            Store / All Products
+          </span>
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant/30">chevron_right</span>
+        </a>
+
+        <a 
+          href="{% url 'cart' %}" 
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors {% if '/cart/' in request.path %}text-primary bg-primary/10 font-semibold{% else %}text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-variant/50{% endif %}"
+        >
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+            Cart
+          </span>
+          {% if cart_count and cart_count > 0 %}
+          <span class="bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">
+            {{ cart_count }}
+          </span>
+          {% else %}
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant/30">chevron_right</span>
+          {% endif %}
+        </a>
+      </div>
+
+      <!-- Categories Section -->
+      <div class="pt-3 border-t border-outline-variant/40">
+        <div class="flex items-center justify-between px-3.5 mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant/70">
+            Categories
+          </span>
+          <span class="text-xs text-primary font-medium">Browse All</span>
+        </div>
+        
+        <div class="flex flex-col space-y-1">
+          <a 
+            href="{% url 'store' %}" 
+            class="flex items-center justify-between px-3.5 py-2 rounded-xl text-sm text-on-surface font-medium hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/50 transition-colors"
+          >
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[18px] text-primary">apps</span>
+              All Categories
+            </span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant/30">chevron_right</span>
+          </a>
+          
+          {% if links %}
+            {% for category in links %}
+            <a 
+              href="{{ category.get_url }}" 
+              class="flex items-center justify-between px-3.5 py-2 rounded-xl text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-variant/50 transition-colors"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant/50">category</span>
+                {{ category.category_name }}
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant/30">chevron_right</span>
+            </a>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick Admin / Support links -->
+      <div class="pt-3 border-t border-outline-variant/40 flex items-center justify-between px-3.5 text-xs text-on-surface-variant">
+        <a href="/admin/" class="hover:text-primary transition-colors flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+          Admin Portal
+        </a>
+        <span>&copy; LUXE Retail</span>
+      </div>
+
+    </div>
+  </div>
 </header>
+
+<!-- Mobile Menu & Search Interaction Script -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileIcon = document.getElementById('mobile-menu-icon');
+    const mobileBackdrop = document.getElementById('mobile-backdrop');
+    const desktopSearchInput = document.getElementById('desktop-search-input');
+    const mobileSearchInput = document.getElementById('mobile-search-input');
+
+    function openMobileMenu() {
+      if (!mobileMenu || !mobileBtn) return;
+      mobileBtn.setAttribute('aria-expanded', 'true');
+      if (mobileIcon) mobileIcon.textContent = 'close';
+
+      // Show backdrop
+      if (mobileBackdrop) {
+        mobileBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          mobileBackdrop.classList.remove('opacity-0');
+          mobileBackdrop.classList.add('opacity-100');
+        });
+      }
+
+      // Show mobile menu
+      mobileMenu.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+
+      // Focus mobile search input if available
+      if (mobileSearchInput) {
+        setTimeout(() => mobileSearchInput.focus(), 100);
+      }
+    }
+
+    function closeMobileMenu() {
+      if (!mobileMenu || !mobileBtn) return;
+      mobileBtn.setAttribute('aria-expanded', 'false');
+      if (mobileIcon) mobileIcon.textContent = 'menu';
+
+      // Hide backdrop
+      if (mobileBackdrop) {
+        mobileBackdrop.classList.remove('opacity-100');
+        mobileBackdrop.classList.add('opacity-0');
+        setTimeout(() => {
+          mobileBackdrop.classList.add('hidden');
+        }, 300);
+      }
+
+      // Hide mobile menu
+      mobileMenu.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        if (isOpen) {
+          closeMobileMenu();
+        } else {
+          openMobileMenu();
+        }
+      });
+    }
+
+    if (mobileBackdrop) {
+      mobileBackdrop.addEventListener('click', closeMobileMenu);
+    }
+
+    // Close menu when clicking outside mobile-menu
+    document.addEventListener('click', (e) => {
+      if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        if (!mobileMenu.contains(e.target) && !mobileBtn.contains(e.target)) {
+          closeMobileMenu();
+        }
+      }
+    });
+
+    // Close menu on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        closeMobileMenu();
+      }
+    });
+
+    // Auto-close mobile menu if window resized to desktop
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768 && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        closeMobileMenu();
+      }
+    });
+  });
+</script>

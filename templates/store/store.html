@@ -1,68 +1,59 @@
-{% extends 'base.html' %} {% load static %} {% block content %}
+{% extends 'base.html' %} 
+{% load static %} 
 
-<main
-  class="flex-grow pt-8 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full pb-stack-lg"
->
+{% block content %}
+<main class="flex-grow pt-8 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full pb-stack-lg">
+  
   <!-- Breadcrumb & Header -->
   <div class="mb-stack-md pt-4">
-    <nav
-      aria-label="Breadcrumb"
-      class="flex text-on-surface-variant font-label-sm text-label-sm mb-4"
-    >
+    <nav aria-label="Breadcrumb" class="flex text-on-surface-variant font-label-sm text-label-sm mb-4">
       <ol class="inline-flex items-center space-x-1 md:space-x-2">
         <li class="inline-flex items-center">
-          <a
-            class="hover:text-primary transition-colors flex items-center"
-            href="{% url 'home' %}"
-          >
+          <a class="hover:text-primary transition-colors flex items-center" href="{% url 'home' %}">
             <span class="material-symbols-outlined text-[18px] mr-1">home</span>
             Home
           </a>
         </li>
         <li>
           <div class="flex items-center">
-            <span class="material-symbols-outlined text-[16px] mx-1"
-              >chevron_right</span
-            >
-            <a
-              class="hover:text-primary transition-colors {% if not selected_category %}text-on-surface font-semibold{% endif %}"
-              href="{% url 'store' %}"
-              >Store</a
-            >
+            <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+            <a class="hover:text-primary transition-colors {% if not selected_category %}text-on-surface font-semibold{% endif %}" href="{% url 'store' %}">Store</a>
           </div>
         </li>
-        {% if selected_category %}
+        {% if keyword %}
         <li aria-current="page">
           <div class="flex items-center">
-            <span class="material-symbols-outlined text-[16px] mx-1"
-              >chevron_right</span
-            >
-            <span class="text-on-surface font-semibold"
-              >{{ selected_category.category_name }}</span
-            >
+            <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+            <span class="text-on-surface font-semibold">Search: &ldquo;{{ keyword }}&rdquo;</span>
+          </div>
+        </li>
+        {% elif selected_category %}
+        <li aria-current="page">
+          <div class="flex items-center">
+            <span class="material-symbols-outlined text-[16px] mx-1">chevron_right</span>
+            <span class="text-on-surface font-semibold">{{ selected_category.category_name }}</span>
           </div>
         </li>
         {% endif %}
       </ol>
     </nav>
-    <div
-      class="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-outline-variant pb-4 gap-4"
-    >
+    
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-outline-variant pb-4 gap-4">
       <div>
         <h1 class="font-headline-md text-headline-md text-on-surface mb-1">
-          {% if selected_category %}{{ selected_category.category_name }}{% else %}Our Store{% endif %}
+          {% if keyword %}Search Results for &ldquo;{{ keyword }}&rdquo;{% elif selected_category %}{{ selected_category.category_name }}{% else %}Our Store{% endif %}
         </h1>
         <p class="font-body-md text-body-md text-on-surface-variant">
-          {% if selected_category and selected_category.description %}
+          {% if keyword %}
+            Found {{ product_count }} product{{ product_count|pluralize }} matching your query.
+          {% elif selected_category and selected_category.description %}
             {{ selected_category.description }}
           {% else %}
             Explore our meticulously curated selection of premium products.
           {% endif %}
         </p>
       </div>
-      <div
-        class="flex flex-wrap items-center gap-4 w-full md:w-auto justify-between md:justify-end"
-      >
+      <div class="flex flex-wrap items-center gap-4 w-full md:w-auto justify-between md:justify-end">
         <span class="font-label-sm text-label-sm text-on-surface-variant">
           {% if product_count > 0 %}
             Showing <b>{{ products.start_index }}-{{ products.end_index }}</b> of <b>{{ product_count }}</b> results
@@ -71,13 +62,10 @@
           {% endif %}
         </span>
         <form id="sortForm" method="GET" class="inline-block">
+          {% if keyword %}<input type="hidden" name="keyword" value="{{ keyword }}"/>{% endif %}
           {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}"/>{% endif %}
           {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}"/>{% endif %}
-          <select
-            name="sort"
-            onchange="this.form.submit()"
-            class="bg-surface-container-lowest border border-outline-variant text-on-surface text-sm rounded-lg focus:ring-primary focus:border-primary block p-2.5 font-label-md text-label-md cursor-pointer transition-shadow hover:border-primary"
-          >
+          <select name="sort" onchange="this.form.submit()" class="bg-surface-container-lowest border border-outline-variant text-on-surface text-sm rounded-lg focus:ring-primary focus:border-primary block p-2.5 font-label-md text-label-md cursor-pointer transition-shadow hover:border-primary">
             <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Sort by: Newest</option>
             <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
             <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
@@ -90,70 +78,39 @@
   </div>
 
   <div class="flex flex-col md:flex-row gap-gutter">
+    
     <!-- Sidebar Filters -->
     <aside class="w-full md:w-64 flex-shrink-0">
-      <div
-        class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 sticky top-28 shadow-sm"
-      >
+      <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 sticky top-28 shadow-sm">
         <div class="flex items-center justify-between mb-6">
-          <h2 class="font-headline-sm text-headline-sm text-on-surface">
-            Filters
-          </h2>
-          <a
-            href="{% url 'store' %}"
-            class="font-label-sm text-label-sm text-primary hover:underline font-semibold flex items-center gap-1"
-          >
-            <span class="material-symbols-outlined text-[14px]"
-              >restart_alt</span
-            >
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">Filters</h2>
+          <a href="{% url 'store' %}" class="font-label-sm text-label-sm text-primary hover:underline font-semibold flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">restart_alt</span>
             Clear All
           </a>
         </div>
 
         <!-- Category Filter -->
         <div class="mb-6">
-          <div
-            class="flex items-center justify-between border-b border-outline-variant pb-2 mb-3"
-          >
-            <h3 class="font-label-md text-label-md font-bold text-on-surface">
-              Categories
-            </h3>
-            <a
-              href="{% url 'store' %}"
-              class="font-label-sm text-label-sm text-primary hover:underline font-semibold"
-              >See All</a
-            >
+          <div class="flex items-center justify-between border-b border-outline-variant pb-2 mb-3">
+            <h3 class="font-label-md text-label-md font-bold text-on-surface">Categories</h3>
+            <a href="{% url 'store' %}" class="font-label-sm text-label-sm text-primary hover:underline font-semibold">See All</a>
           </div>
-          <ul
-            class="space-y-2 font-body-md text-body-md text-on-surface-variant"
-          >
+          <ul class="space-y-2 font-body-md text-body-md text-on-surface-variant">
             <li>
-              <a
-                href="{% url 'store' %}"
-                class="flex items-center justify-between cursor-pointer hover:text-primary transition-colors py-1 {% if not selected_category %}text-primary font-bold{% endif %}"
-              >
+              <a href="{% url 'store' %}" class="flex items-center justify-between cursor-pointer hover:text-primary transition-colors py-1 {% if not selected_category %}text-primary font-bold{% endif %}">
                 <span class="flex items-center">
-                  <span
-                    class="w-2 h-2 rounded-full mr-2 {% if not selected_category %}bg-primary{% else %}bg-transparent{% endif %}"
-                  ></span>
+                  <span class="w-2 h-2 rounded-full mr-2 {% if not selected_category %}bg-primary{% else %}bg-transparent{% endif %}"></span>
                   All Products
                 </span>
-                <span
-                  class="text-xs bg-surface-container-high px-2 py-0.5 rounded-full text-on-surface-variant"
-                  >{{ product_count }}</span
-                >
+                <span class="text-xs bg-surface-container-high px-2 py-0.5 rounded-full text-on-surface-variant">{{ product_count }}</span>
               </a>
             </li>
             {% for category in links %}
             <li>
-              <a
-                href="{% url 'products_by_category' category.slug %}"
-                class="flex items-center justify-between cursor-pointer hover:text-primary transition-colors py-1 {% if selected_category.slug == category.slug %}text-primary font-bold{% endif %}"
-              >
+              <a href="{% url 'products_by_category' category.slug %}" class="flex items-center justify-between cursor-pointer hover:text-primary transition-colors py-1 {% if selected_category.slug == category.slug %}text-primary font-bold{% endif %}">
                 <span class="flex items-center">
-                  <span
-                    class="w-2 h-2 rounded-full mr-2 {% if selected_category.slug == category.slug %}bg-primary{% else %}bg-transparent{% endif %}"
-                  ></span>
+                  <span class="w-2 h-2 rounded-full mr-2 {% if selected_category.slug == category.slug %}bg-primary{% else %}bg-transparent{% endif %}"></span>
                   {{ category.category_name }}
                 </span>
               </a>
@@ -164,55 +121,21 @@
 
         <!-- Price Filter -->
         <div class="mb-6">
-          <h3
-            class="font-label-md text-label-md font-bold mb-3 border-b border-outline-variant pb-2 text-on-surface"
-          >
-            Price Range
-          </h3>
-          <form
-            method="GET"
-            action="{% if selected_category %}{% url 'products_by_category' selected_category.slug %}{% else %}{% url 'store' %}{% endif %}"
-          >
-            {% if selected_sort %}<input
-              type="hidden"
-              name="sort"
-              value="{{ selected_sort }}"
-            />{% endif %}
+          <h3 class="font-label-md text-label-md font-bold mb-3 border-b border-outline-variant pb-2 text-on-surface">Price Range</h3>
+          <form method="GET" action="{% if selected_category %}{% url 'products_by_category' selected_category.slug %}{% else %}{% url 'store' %}{% endif %}">
+            {% if selected_sort %}<input type="hidden" name="sort" value="{{ selected_sort }}"/>{% endif %}
             <div class="flex items-center justify-between gap-2 mb-3">
               <div class="relative w-full">
-                <span
-                  class="absolute left-2.5 top-1.5 text-xs text-on-surface-variant"
-                  >$</span
-                >
-                <input
-                  class="w-full bg-surface border border-outline-variant rounded-md pl-6 pr-2 py-1 text-sm text-on-surface focus:ring-primary focus:border-primary"
-                  placeholder="Min"
-                  type="number"
-                  name="min_price"
-                  value="{{ min_price }}"
-                  min="0"
-                />
+                <span class="absolute left-2.5 top-1.5 text-xs text-on-surface-variant">$</span>
+                <input class="w-full bg-surface border border-outline-variant rounded-md pl-6 pr-2 py-1 text-sm text-on-surface focus:ring-primary focus:border-primary" placeholder="Min" type="number" name="min_price" value="{{ min_price }}" min="0" />
               </div>
               <span class="text-on-surface-variant font-bold">-</span>
               <div class="relative w-full">
-                <span
-                  class="absolute left-2.5 top-1.5 text-xs text-on-surface-variant"
-                  >$</span
-                >
-                <input
-                  class="w-full bg-surface border border-outline-variant rounded-md pl-6 pr-2 py-1 text-sm text-on-surface focus:ring-primary focus:border-primary"
-                  placeholder="Max"
-                  type="number"
-                  name="max_price"
-                  value="{{ max_price }}"
-                  min="0"
-                />
+                <span class="absolute left-2.5 top-1.5 text-xs text-on-surface-variant">$</span>
+                <input class="w-full bg-surface border border-outline-variant rounded-md pl-6 pr-2 py-1 text-sm text-on-surface focus:ring-primary focus:border-primary" placeholder="Max" type="number" name="max_price" value="{{ max_price }}" min="0" />
               </div>
             </div>
-            <button
-              type="submit"
-              class="w-full bg-surface-container-high hover:bg-primary hover:text-white text-on-surface font-label-sm text-label-sm py-1.5 px-3 rounded-md transition-all duration-200 font-semibold active:scale-98"
-            >
+            <button type="submit" class="w-full bg-surface-container-high hover:bg-primary hover:text-white text-on-surface font-label-sm text-label-sm py-1.5 px-3 rounded-md transition-all duration-200 font-semibold active:scale-98">
               Apply Price Filter
             </button>
           </form>
@@ -220,73 +143,25 @@
 
         <!-- Color Filter -->
         <div class="mb-6">
-          <h3
-            class="font-label-md text-label-md font-bold mb-3 border-b border-outline-variant pb-2 text-on-surface"
-          >
-            Color
-          </h3>
+          <h3 class="font-label-md text-label-md font-bold mb-3 border-b border-outline-variant pb-2 text-on-surface">Color</h3>
           <div class="flex flex-wrap gap-2.5" id="colorFilterContainer">
-            <button
-              type="button"
-              onclick="selectColor(this, 'all')"
-              class="color-btn w-7 h-7 rounded-full border-2 border-primary flex items-center justify-center text-xs font-bold text-primary active:scale-95 transition-transform"
-              title="All Colors"
-            >
+            <button type="button" onclick="selectColor(this, 'all')" class="color-btn w-7 h-7 rounded-full border-2 border-primary flex items-center justify-center text-xs font-bold text-primary active:scale-95 transition-transform" title="All Colors">
               <span class="text-[10px]">ALL</span>
             </button>
-            <button
-              type="button"
-              onclick="selectColor(this, 'black')"
-              class="color-btn w-7 h-7 rounded-full bg-black border border-outline-variant active:scale-95 transition-transform"
-              title="Black"
-            ></button>
-            <button
-              type="button"
-              onclick="selectColor(this, 'white')"
-              class="color-btn w-7 h-7 rounded-full bg-white border border-outline-variant active:scale-95 transition-transform"
-              title="White"
-            ></button>
-            <button
-              type="button"
-              onclick="selectColor(this, 'brown')"
-              class="color-btn w-7 h-7 rounded-full bg-[#8B4513] border border-outline-variant active:scale-95 transition-transform"
-              title="Brown"
-            ></button>
-            <button
-              type="button"
-              onclick="selectColor(this, 'silver')"
-              class="color-btn w-7 h-7 rounded-full bg-[#C0C0C0] border border-outline-variant active:scale-95 transition-transform"
-              title="Silver"
-            ></button>
-            <button
-              type="button"
-              onclick="selectColor(this, 'navy')"
-              class="color-btn w-7 h-7 rounded-full bg-[#000080] border border-outline-variant active:scale-95 transition-transform"
-              title="Navy"
-            ></button>
+            <button type="button" onclick="selectColor(this, 'black')" class="color-btn w-7 h-7 rounded-full bg-black border border-outline-variant active:scale-95 transition-transform" title="Black"></button>
+            <button type="button" onclick="selectColor(this, 'white')" class="color-btn w-7 h-7 rounded-full bg-white border border-outline-variant active:scale-95 transition-transform" title="White"></button>
+            <button type="button" onclick="selectColor(this, 'brown')" class="color-btn w-7 h-7 rounded-full bg-[#8B4513] border border-outline-variant active:scale-95 transition-transform" title="Brown"></button>
+            <button type="button" onclick="selectColor(this, 'silver')" class="color-btn w-7 h-7 rounded-full bg-[#C0C0C0] border border-outline-variant active:scale-95 transition-transform" title="Silver"></button>
+            <button type="button" onclick="selectColor(this, 'navy')" class="color-btn w-7 h-7 rounded-full bg-[#000080] border border-outline-variant active:scale-95 transition-transform" title="Navy"></button>
           </div>
         </div>
 
         <!-- Availability Status -->
         <div>
-          <h3
-            class="font-label-md text-label-md font-bold mb-3 border-b border-outline-variant pb-2 text-on-surface"
-          >
-            Availability
-          </h3>
+          <h3 class="font-label-md text-label-md font-bold mb-3 border-b border-outline-variant pb-2 text-on-surface">Availability</h3>
           <div class="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="inStockCheck"
-              checked
-              disabled
-              class="rounded border-outline-variant text-primary focus:ring-primary"
-            />
-            <label
-              for="inStockCheck"
-              class="text-sm font-label-md text-on-surface-variant cursor-default"
-              >In Stock Products Only</label
-            >
+            <input type="checkbox" id="inStockCheck" checked disabled class="rounded border-outline-variant text-primary focus:ring-primary" />
+            <label for="inStockCheck" class="text-sm font-label-md text-on-surface-variant cursor-default">In Stock Products Only</label>
           </div>
         </div>
       </div>
@@ -295,109 +170,56 @@
     <!-- Product Grid -->
     <div class="flex-grow">
       {% if products %}
-      <div
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter"
-        id="productGrid"
-      >
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter" id="productGrid">
         {% for product in products %}
-        <div
-          class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden group hover:shadow-lg transition-all duration-300 relative flex flex-col h-full product-card"
-        >
+        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden group hover:shadow-lg transition-all duration-300 relative flex flex-col h-full product-card">
+          
           <!-- Top Badges -->
           <div class="absolute top-3 left-3 z-10">
             {% if product.stock <= 0 %}
-            <span
-              class="bg-error-container text-on-error-container font-label-sm text-label-sm px-2.5 py-1 rounded-md shadow-sm font-semibold"
-              >Out of Stock</span
-            >
+            <span class="bg-error-container text-on-error-container font-label-sm text-label-sm px-2.5 py-1 rounded-md shadow-sm font-semibold">Out of Stock</span>
             {% elif product.id == latest_product_id %}
-            <span
-              class="bg-error-container text-on-error-container font-label-sm text-label-sm px-2.5 py-1 rounded-md shadow-sm font-semibold"
-              >New Arrival</span
-            >
+            <span class="bg-error-container text-on-error-container font-label-sm text-label-sm px-2.5 py-1 rounded-md shadow-sm font-semibold">New Arrival</span>
             {% else %}
-            <span
-              class="bg-[#10b981] text-white font-label-sm text-label-sm px-2.5 py-1 rounded-md shadow-sm font-semibold"
-              >In Stock</span
-            >
+            <span class="bg-[#10b981] text-white font-label-sm text-label-sm px-2.5 py-1 rounded-md shadow-sm font-semibold">In Stock</span>
             {% endif %}
           </div>
 
           <!-- Wishlist / Favorite Button -->
           <div class="absolute top-3 right-3 z-10">
-            <button
-              type="button"
-              onclick="toggleWishlist(this, '{{ product.product_name|escapejs }}')"
-              class="wishlist-btn p-2 bg-white/90 dark:bg-inverse-surface/90 backdrop-blur rounded-full text-on-surface-variant hover:text-error transition-all duration-200 shadow-sm active:scale-90 hover:shadow"
-              title="Add to Wishlist"
-            >
-              <span
-                class="material-symbols-outlined text-[20px] transition-colors leading-none flex items-center justify-center"
-                >favorite</span
-              >
+            <button type="button" onclick="toggleWishlist(this, '{{ product.product_name|escapejs }}')" class="wishlist-btn p-2 bg-white/90 dark:bg-inverse-surface/90 backdrop-blur rounded-full text-on-surface-variant hover:text-error transition-all duration-200 shadow-sm active:scale-90 hover:shadow" title="Add to Wishlist">
+              <span class="material-symbols-outlined text-[20px] transition-colors leading-none flex items-center justify-center">favorite</span>
             </button>
           </div>
 
           <!-- Product Image -->
-          <a
-            href="{{ product.get_url }}"
-            class="aspect-w-4 aspect-h-5 bg-surface-container-low w-full relative pt-[125%] overflow-hidden block"
-          >
-            <img
-              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-              src="{% if product.image %}{{ product.image.url }}{% else %}https://lh3.googleusercontent.com/aida-public/AB6AXuB6GV98cIuItoDOzPc36jXQSm8amiN4mJKMN_-Owk2eehETqLYGCkd-oqOBTf4P_aGVqRMeBvDw0jFnAtkCbzZ18qvy-YBTmdSslO1GgrlkXUZPo2ndCrEKRHUTN_4jtPqV7NXDW0EaHkAmIfKDYGhs5OLZrjgxkSbkj6Ln5oE52LziqDhM35vFHPsT6fGDspaSbM3Thym6vKNd1t8PUGsiNYK1yMWMByp2qlsMud1vnQzs-PNsiuYb{% endif %}"
-              alt="{{ product.product_name }}"
-            />
+          <a href="{{ product.get_url }}" class="aspect-w-4 aspect-h-5 bg-surface-container-low w-full relative pt-[125%] overflow-hidden block">
+            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="{{ product.image.url }}" alt="{{ product.product_name }}" />
           </a>
 
           <!-- Card Content -->
           <div class="p-4 flex flex-col flex-grow justify-between">
             <div>
               <div class="flex justify-between items-start mb-1.5">
-                <span
-                  class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold"
-                  >{{ product.category.category_name }}</span
-                >
-                <div
-                  class="flex items-center text-amber-500 text-sm font-semibold"
-                >
-                  <span
-                    class="material-symbols-outlined text-[16px]"
-                    style="font-variation-settings: &quot;FILL&quot; 1"
-                    >star</span
-                  >
+                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">{{ product.category.category_name }}</span>
+                <div class="flex items-center text-amber-500 text-sm font-semibold">
+                  <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1">star</span>
                   <span class="font-label-sm ml-1 text-on-surface">4.8</span>
                 </div>
               </div>
-              <h3
-                class="font-label-md text-label-md text-on-surface line-clamp-2 mb-2 font-semibold uppercase group-hover:text-primary transition-colors"
-              >
+              <h3 class="font-label-md text-label-md text-on-surface line-clamp-2 mb-2 font-semibold uppercase group-hover:text-primary transition-colors">
                 <a href="{{ product.get_url }}">{{ product.product_name }}</a>
               </h3>
             </div>
 
-            <div
-              class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between"
-            >
-              <span
-                class="font-headline-sm text-headline-sm font-bold text-on-surface"
-                >${{ product.price }}</span
-              >
+            <div class="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
+              <span class="font-headline-sm text-headline-sm font-bold text-on-surface">${{ product.price }}</span>
               {% if product.stock <= 0 %}
-              <button
-                type="button"
-                disabled
-                class="bg-surface-container-high text-on-surface-variant rounded-lg p-2.5 flex items-center justify-center cursor-not-allowed opacity-50"
-                title="Out of Stock"
-              >
+              <button type="button" disabled class="bg-surface-container-high text-on-surface-variant rounded-lg p-2.5 flex items-center justify-center cursor-not-allowed opacity-50" title="Out of Stock">
                 <span class="material-symbols-outlined text-[20px]">remove_shopping_cart</span>
               </button>
               {% else %}
-              <a
-                href="{% url 'add_cart' product.id %}"
-                class="add-cart-btn bg-primary text-on-primary rounded-lg p-2.5 hover:bg-surface-tint transition-all duration-200 shadow-sm active:scale-90 flex items-center justify-center focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                title="Add to Cart"
-              >
+              <a href="{% url 'add_cart' product.id %}" class="add-cart-btn bg-primary text-on-primary rounded-lg p-2.5 hover:bg-surface-tint transition-all duration-200 shadow-sm active:scale-90 flex items-center justify-center focus:ring-2 focus:ring-primary focus:ring-offset-2" title="Add to Cart">
                 <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
               </a>
               {% endif %}
@@ -411,81 +233,52 @@
       {% if products.has_other_pages %}
       <div class="flex justify-center items-center mt-stack-lg gap-2">
         {% if products.has_previous %}
-        <a
-          href="?page={{ products.previous_page_number }}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}"
-          class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors"
-          title="Previous Page"
-        >
+        <a href="?page={{ products.previous_page_number }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors" title="Previous Page">
           <span class="material-symbols-outlined">chevron_left</span>
         </a>
         {% else %}
-        <button
-          class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant opacity-50 cursor-not-allowed"
-          disabled
-        >
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant opacity-50 cursor-not-allowed" disabled>
           <span class="material-symbols-outlined">chevron_left</span>
         </button>
         {% endif %}
 
         {% for i in products.paginator.page_range %}
           {% if products.number == i %}
-          <button
-            class="w-10 h-10 flex items-center justify-center rounded-lg bg-primary text-on-primary font-label-md font-bold shadow-sm"
-          >
+          <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-primary text-on-primary font-label-md font-bold shadow-sm">
             {{ i }}
           </button>
           {% else %}
-          <a
-            href="?page={{ i }}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}"
-            class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors font-label-md font-medium"
-            >{{ i }}</a
-          >
+          <a href="?page={{ i }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors font-label-md font-medium">{{ i }}</a>
           {% endif %}
         {% endfor %}
 
         {% if products.has_next %}
-        <a
-          href="?page={{ products.next_page_number }}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}"
-          class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors"
-          title="Next Page"
-        >
+        <a href="?page={{ products.next_page_number }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}" class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors" title="Next Page">
           <span class="material-symbols-outlined">chevron_right</span>
         </a>
         {% else %}
-        <button
-          class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant opacity-50 cursor-not-allowed"
-          disabled
-        >
+        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant opacity-50 cursor-not-allowed" disabled>
           <span class="material-symbols-outlined">chevron_right</span>
         </button>
         {% endif %}
       </div>
-      {% endif %} {% else %}
+      {% endif %} 
+
+      {% else %}
+      
       <!-- Empty State -->
-      <div
-        class="bg-surface-container-lowest rounded-xl border border-outline-variant p-12 text-center max-w-lg mx-auto my-8 shadow-sm"
-      >
-        <div
-          class="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center mx-auto mb-4 text-primary"
-        >
+      <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-12 text-center max-w-lg mx-auto my-8 shadow-sm">
+        <div class="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center mx-auto mb-4 text-primary">
           <span class="material-symbols-outlined text-[32px]">inventory_2</span>
         </div>
-        <h2
-          class="font-headline-sm text-headline-sm text-on-surface mb-2 font-bold"
-        >
+        <h2 class="font-headline-sm text-headline-sm text-on-surface mb-2 font-bold">
           No Products Found
         </h2>
         <p class="font-body-md text-body-md text-on-surface-variant mb-6">
-          We couldn't find any products matching your selected criteria. Try
-          adjusting your filters or price range.
+          We couldn't find any products matching your selected criteria. Try adjusting your filters or price range.
         </p>
-        <a
-          href="{% url 'store' %}"
-          class="inline-flex items-center justify-center bg-primary text-on-primary font-label-md px-6 py-2.5 rounded-lg hover:bg-surface-tint transition-all active:scale-95 shadow-sm"
-        >
-          <span class="material-symbols-outlined text-[18px] mr-2"
-            >refresh</span
-          >
+        <a href="{% url 'store' %}" class="inline-flex items-center justify-center bg-primary text-on-primary font-label-md px-6 py-2.5 rounded-lg hover:bg-surface-tint transition-all active:scale-95 shadow-sm">
+          <span class="material-symbols-outlined text-[18px] mr-2">refresh</span>
           Reset All Filters
         </a>
       </div>
@@ -495,20 +288,11 @@
 </main>
 
 <!-- Floating Toast Notification System -->
-<div
-  id="toastNotification"
-  class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 bg-surface-container-lowest border border-outline-variant text-on-surface px-5 py-3.5 rounded-xl shadow-2xl"
->
-  <span
-    id="toastIcon"
-    class="material-symbols-outlined text-primary text-[24px]"
-    >check_circle</span
-  >
+<div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 bg-surface-container-lowest border border-outline-variant text-on-surface px-5 py-3.5 rounded-xl shadow-2xl">
+  <span id="toastIcon" class="material-symbols-outlined text-primary text-[24px]">check_circle</span>
   <div class="flex flex-col">
     <span id="toastTitle" class="font-semibold text-sm">Action Successful</span>
-    <span id="toastMessage" class="text-xs text-on-surface-variant"
-      >Product updated in cart.</span
-    >
+    <span id="toastMessage" class="text-xs text-on-surface-variant">Product updated in cart.</span>
   </div>
 </div>
 
@@ -516,12 +300,7 @@
   let cartCount = 0;
   let toastTimeout;
 
-  function showToast(
-    title,
-    message,
-    iconName = "check_circle",
-    iconColor = "text-primary",
-  ) {
+  function showToast(title, message, iconName = "check_circle", iconColor = "text-primary") {
     const toast = document.getElementById("toastNotification");
     const toastTitle = document.getElementById("toastTitle");
     const toastMessage = document.getElementById("toastMessage");
@@ -532,11 +311,7 @@
     toastIcon.innerText = iconName;
     toastIcon.className = `material-symbols-outlined ${iconColor} text-[24px]`;
 
-    toast.classList.remove(
-      "translate-y-20",
-      "opacity-0",
-      "pointer-events-none",
-    );
+    toast.classList.remove("translate-y-20", "opacity-0", "pointer-events-none");
     toast.classList.add("translate-y-0", "opacity-100");
 
     clearTimeout(toastTimeout);
@@ -549,8 +324,7 @@
   function addToCart(button, productName) {
     // Button animation feedback
     const originalIcon = button.innerHTML;
-    button.innerHTML =
-      '<span class="material-symbols-outlined text-[20px] text-white">check</span>';
+    button.innerHTML = '<span class="material-symbols-outlined text-[20px] text-white">check</span>';
     button.classList.add("bg-emerald-600");
 
     setTimeout(() => {
@@ -559,16 +333,13 @@
     }, 1200);
 
     // Update cart badge in navbar
-    const cartBtn = document.querySelector(
-      'a[aria-label="shopping_cart"], button[aria-label="shopping_cart"]',
-    );
+    const cartBtn = document.querySelector('a[aria-label="shopping_cart"], button[aria-label="shopping_cart"]');
     if (cartBtn) {
       let badge = cartBtn.querySelector(".cart-badge");
       cartCount++;
       if (!badge) {
         badge = document.createElement("span");
-        badge.className =
-          "cart-badge absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow";
+        badge.className = "cart-badge absolute -top-1 -right-1 bg-primary text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow";
         cartBtn.style.position = "relative";
         cartBtn.appendChild(badge);
       }
@@ -579,7 +350,7 @@
       "Added to Cart",
       `"${productName}" has been added to your shopping cart.`,
       "shopping_bag",
-      "text-primary",
+      "text-primary"
     );
   }
 
@@ -594,7 +365,7 @@
         "Removed from Wishlist",
         `"${productName}" was removed from your wishlist.`,
         "favorite_border",
-        "text-on-surface-variant",
+        "text-on-surface-variant"
       );
     } else {
       icon.style.fontVariationSettings = "'FILL' 1, 'wght' 400";
@@ -603,35 +374,33 @@
         "Saved to Wishlist",
         `"${productName}" was added to your wishlist.`,
         "favorite",
-        "text-red-500",
+        "text-red-500"
       );
     }
   }
 
   function selectColor(button, colorName) {
-    const buttons = document.querySelectorAll(
-      "#colorFilterContainer .color-btn",
-    );
+    const buttons = document.querySelectorAll("#colorFilterContainer .color-btn");
     buttons.forEach((btn) => {
       btn.classList.remove("ring-2", "ring-offset-2", "ring-primary");
     });
+    
     if (colorName !== "all") {
       button.classList.add("ring-2", "ring-offset-2", "ring-primary");
       showToast(
         "Color Selected",
         `Filtered by color: ${colorName.charAt(0).toUpperCase() + colorName.slice(1)}`,
         "palette",
-        "text-primary",
+        "text-primary"
       );
     } else {
       showToast(
         "Color Reset",
         "Showing all available colors",
         "palette",
-        "text-primary",
+        "text-primary"
       );
     }
   }
 </script>
-
 {% endblock %}
